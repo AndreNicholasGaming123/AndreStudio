@@ -2,35 +2,72 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AndreStudio — Video & Shader Effect Editor</title>
+<title>AndreStudio — Timeline Video & Shader Effect Editor</title>
 <style>
-:root{--bg:#101116;--panel:#191b23;--panel2:#20232d;--line:#303441;--text:#f1f2f7;--muted:#9da3b4;--accent:#7967ff;--accent2:#a99dff;--ok:#31a58d}
+:root{--bg:#101116;--panel:#191b23;--panel2:#20232d;--line:#303441;--text:#f1f2f7;--muted:#9da3b4;--accent:#7967ff;--accent2:#a99dff;--ok:#31a58d;--fx:#c850c0}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,Segoe UI,Arial,sans-serif;overflow:hidden}
-button,input,select{font:inherit}button{border:1px solid var(--line);background:#292d39;color:var(--text);border-radius:8px;padding:7px 11px;cursor:pointer;transition:.15s}button:hover{border-color:var(--accent2)}button.primary{background:var(--accent);border-color:var(--accent);font-weight:650}button.small{padding:4px 8px;font-size:11px}
-.top{height:58px;display:flex;align-items:center;gap:16px;padding:0 18px;border-bottom:1px solid var(--line);background:#15171e}.brand{font-size:18px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--accent2)}.project{color:var(--muted);border-left:1px solid var(--line);padding-left:16px}.topright{margin-left:auto;display:flex;gap:8px;align-items:center}
-.workspace{height:calc(100vh - 58px);display:grid;grid-template-columns:260px minmax(360px,1fr) 310px;grid-template-rows:minmax(260px,1fr) 250px}
-.panel{background:var(--panel);border-right:1px solid var(--line);min-width:0;overflow:auto}.left{grid-row:1/3}.right{grid-column:3;grid-row:1/3;border-left:1px solid var(--line);border-right:0}.section{padding:14px;border-bottom:1px solid var(--line)}.section h3{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);display:flex;align-items:center;justify-content:space-between}.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button{font-size:12px;padding:6px 9px}.muted{color:var(--muted)}.drop{border:1px dashed #555b70;border-radius:12px;padding:18px 10px;text-align:center;color:var(--muted);margin-top:10px;cursor:pointer;transition:.15s}.drop:hover,.drop.dragover{border-color:var(--accent2);background:#222534}.drop strong{display:block;color:var(--text);margin-bottom:4px}.media-list{display:grid;gap:7px;margin-top:10px}.media-item{background:var(--panel2);padding:8px;border-radius:8px;display:flex;justify-content:space-between;gap:8px;align-items:center}.media-item small{color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;max-width:165px}
-.previewarea{background:#0b0c10;display:flex;flex-direction:column;min-width:0}.previewbar{padding:9px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:12px}.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:14px;min-height:0}.canvaswrap{height:100%;max-width:100%;aspect-ratio:16/9;background:#050507;border:1px solid #3a3d49;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.canvaswrap canvas{width:100%;height:100%;display:block}.placeholder{text-align:center;color:#777f92;padding:20px;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}.transport{height:46px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px}
-.timeline{grid-column:2;grid-row:2;background:#15171e;border-top:1px solid var(--line);min-width:0;overflow:auto}.tlhead{height:44px;display:flex;align-items:center;padding:0 14px;gap:8px;border-bottom:1px solid var(--line)}.ruler{height:24px;margin-left:110px;border-bottom:1px solid var(--line);color:var(--muted);font-size:10px;display:flex;justify-content:space-around;align-items:center}.track{display:flex;align-items:center;min-height:52px;border-bottom:1px solid #292d37;padding:5px 12px;gap:8px}.trackname{width:90px;flex:none;color:var(--muted);font-size:12px}.clip{height:36px;min-width:90px;flex:1;background:#5145a9;border:1px solid #8e82ff;border-radius:6px;padding:8px;color:white;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;cursor:pointer}.clip.audio{background:#176b5c;border-color:#31a58d}.clip.fx{background:#70326b;border-color:#d868cf}
+button,input,select,.btn-label{font:inherit}
+button,.btn-label{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#292d39;color:var(--text);border-radius:8px;padding:7px 11px;cursor:pointer;transition:.15s;user-select:none}
+button:hover,.btn-label:hover{border-color:var(--accent2)}
+button.primary,.btn-label.primary{background:var(--accent);border-color:var(--accent);font-weight:650}
+button.small{padding:4px 8px;font-size:11px}
+
+.top{height:58px;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);background:#15171e}.brand{font-size:18px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--accent2)}.project{color:var(--muted);border-left:1px solid var(--line);padding-left:12px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topright{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+.workspace{height:calc(100vh - 58px);display:grid;grid-template-columns:275px minmax(360px,1fr) 315px;grid-template-rows:minmax(250px,1fr) 265px}
+.panel{background:var(--panel);border-right:1px solid var(--line);min-width:0;overflow:auto}.left{grid-row:1/3}.right{grid-column:3;grid-row:1/3;border-left:1px solid var(--line);border-right:0}.section{padding:14px;border-bottom:1px solid var(--line)}.section h3{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);display:flex;align-items:center;justify-content:space-between}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button,.tabs .btn-label{font-size:12px;padding:6px 10px}.muted{color:var(--muted)}
+.drop{display:block;border:1px dashed #555b70;border-radius:12px;padding:14px 10px;text-align:center;color:var(--muted);margin-top:10px;cursor:pointer;transition:.15s}
+.drop:hover,.drop.dragover{border-color:var(--accent2);background:#222534}
+.drop strong{display:block;color:var(--text);margin-bottom:3px}
+.media-list{display:grid;gap:6px;margin-top:10px}.media-item{background:var(--panel2);padding:7px 9px;border-radius:8px;display:flex;justify-content:space-between;gap:8px;align-items:center}.media-item small{color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;max-width:165px}
+
+.fx-library{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fx-lib-btn{background:var(--panel2);border:1px solid #383c4d;border-radius:8px;padding:7px 8px;text-align:left;font-size:11px;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.fx-lib-btn:hover{border-color:#d868cf;background:#2a2236}
+.fx-lib-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.previewarea{background:#0b0c10;display:flex;flex-direction:column;min-width:0}.previewbar{padding:9px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:12px}.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:12px;min-height:0}.canvaswrap{height:100%;max-width:100%;aspect-ratio:16/9;background:#050507;border:1px solid #3a3d49;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.canvaswrap canvas{width:100%;height:100%;display:block}.placeholder{text-align:center;color:#777f92;padding:20px;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}.transport{height:46px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px}
+
+.timeline{grid-column:2;grid-row:2;background:#15171e;border-top:1px solid var(--line);min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.tlhead{height:42px;display:flex;align-items:center;padding:0 12px;gap:8px;border-bottom:1px solid var(--line);flex:none}
+.tl-scroll{flex:1;overflow:auto;position:relative}
+.tl-inner{min-width:960px;position:relative}
+.ruler{height:24px;margin-left:96px;border-bottom:1px solid var(--line);color:var(--muted);font-size:10px;display:flex;align-items:center;position:relative;cursor:pointer;background:#12141b}
+.ruler-tick{position:absolute;top:0;bottom:0;border-left:1px solid #2b2f3c;padding-left:4px;display:flex;align-items:center}
+.playhead{position:absolute;top:0;bottom:0;left:96px;width:2px;background:#ff4d6d;z-index:20;pointer-events:none}
+.playhead::before{content:'';position:absolute;top:0;left:-5px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #ff4d6d}
+.track{display:flex;align-items:center;height:54px;border-bottom:1px solid #262a35;position:relative}
+.trackname{width:96px;height:100%;flex:none;color:var(--muted);font-size:11px;font-weight:600;display:flex;align-items:center;padding:0 10px;background:#181a22;border-right:1px solid var(--line);z-index:5}
+.tracklane{flex:1;height:100%;position:relative;background:repeating-linear-gradient(90deg,transparent,transparent 79px,#1d2029 80px)}
+.clip{position:absolute;top:7px;height:40px;background:#5145a9;border:1px solid #8e82ff;border-radius:6px;padding:0 10px;color:white;display:flex;align-items:center;font-size:11px;font-weight:500;cursor:grab;user-select:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;box-shadow:0 2px 8px #0005}
+.clip.selected{outline:2px solid #fff;z-index:10}
+.clip.audio{background:#176b5c;border-color:#31a58d}
+.clip.fx{background:linear-gradient(135deg,#6f2b7a,#4b2c82);border-color:#e072d8}
+.clip .handle{position:absolute;top:0;bottom:0;width:7px;cursor:ew-resize;background:rgba(255,255,255,0.18)}
+.clip .handle.l{left:0;border-radius:5px 0 0 5px}
+.clip .handle.r{right:0;border-radius:0 5px 5px 0}
+
 .field{display:grid;gap:4px;margin:8px 0}.field label{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}input,select{width:100%;background:#11131a;border:1px solid var(--line);border-radius:7px;padding:7px 9px;color:var(--text)}input[type=file]{padding:6px}input[type=range]{padding:0;accent-color:var(--accent);height:5px}input[type=checkbox]{width:auto;accent-color:var(--accent)}
-.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.hint{font-size:11px;color:var(--muted);line-height:1.45}.empty{padding:12px;color:var(--muted);text-align:center;font-size:12px}.badge{font-size:10px;color:#c8c1ff;background:#302b54;padding:3px 8px;border-radius:20px;font-weight:600}.badge.live{color:#9ff7e2;background:#16473d}
-.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-.fx-card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}
-.fx-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:4px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.hint{font-size:11px;color:var(--muted);line-height:1.45}.empty-hint{position:absolute;left:14px;top:18px;color:#62687a;font-size:11px;pointer-events:none}.badge{font-size:10px;color:#c8c1ff;background:#302b54;padding:3px 8px;border-radius:20px;font-weight:600}.badge.live{color:#9ff7e2;background:#16473d}
+.fx-card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
+.fx-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px}
 dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-radius:14px;width:min(520px,92vw);padding:20px;box-shadow:0 20px 80px #0009}dialog::backdrop{background:#000a}dialog h2{margin-top:0}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.progress{height:8px;background:#303441;border-radius:20px;overflow:hidden;margin:12px 0}.progress div{height:100%;width:0;background:var(--accent);transition:width .1s}
 #scrub{flex:1;max-width:340px}
-@media(max-width:980px){body{overflow:auto}.workspace{height:auto;min-height:calc(100vh - 58px);grid-template-columns:220px 1fr;grid-template-rows:480px 240px auto}.left{grid-row:1/4}.right{grid-column:2;grid-row:3;border-left:0}.timeline{grid-column:2;grid-row:2}.previewarea{grid-column:2;grid-row:1}}
-@media(max-width:620px){.workspace{display:flex;flex-direction:column;height:auto}.left,.right,.previewarea,.timeline{min-height:280px}.previewarea{height:420px}.left{order:2}.timeline{order:3}.right{order:4}}
+.sr-only{position:fixed;left:-9999px;top:-9999px;opacity:0}
+@media(max-width:980px){body{overflow:auto}.workspace{height:auto;min-height:calc(100vh - 58px);grid-template-columns:220px 1fr;grid-template-rows:460px 260px auto}.left{grid-row:1/4}.right{grid-column:2;grid-row:3;border-left:0}.timeline{grid-column:2;grid-row:2}.previewarea{grid-column:2;grid-row:1}}
 </style>
 </head>
 <body>
+<!-- Clean top-level file inputs linked via <label for="..."> so browsers NEVER block clicks -->
+<input id="mediaInput" class="sr-only" type="file" multiple>
+<input id="adrpInput" class="sr-only" type="file" accept=".adrp,application/json">
+
 <header class="top">
   <div class="brand">Andre<span>Studio</span></div>
   <div class="project" id="projectTitle">Untitled.adrp</div>
   <div class="topright">
     <span class="badge live" id="fpsBadge">60 FPS ENGINE</span>
-    <button type="button" id="loadProjectBtn">Open .adrp</button>
-    <input id="adrpInput" type="file" accept=".adrp,application/json" hidden>
+    <label for="adrpInput" class="btn-label">Open .adrp</label>
     <button type="button" id="saveProject">Save .adrp</button>
     <button type="button" class="primary" id="openExport">Export 60fps</button>
   </div>
@@ -41,37 +78,33 @@ dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-
   <div class="section">
     <h3>Media</h3>
     <div class="tabs">
-      <button type="button" class="primary" id="importBtn">+ Import Media</button>
-      <button type="button" id="addAudio">Audio</button>
+      <label for="mediaInput" class="btn-label primary">+ Import Video / Media</label>
+      <button type="button" id="loadDemoBtn">Demo Clip</button>
     </div>
-    <div class="drop" id="drop">
-      <strong>Click or drag media here</strong>
-      <span style="color:var(--accent2)">Browse video, audio, or image files</span>
-      <div class="hint" style="margin-top:4px">Supports MP4, MPEG, MPG, WebM, MOV, Audio & Images</div>
-      <input id="mediaInput" type="file" accept="video/*,video/mpeg,.mpeg,.mpg,.mpe,.m2v,.ts,audio/*,image/*" multiple hidden>
-    </div>
-    <div class="media-list" id="mediaList"><div class="empty">Your imported media will appear here.</div></div>
+    <label for="mediaInput" class="drop" id="drop">
+      <strong>Click or drag video files here</strong>
+      <span style="color:var(--accent2)">MP4, WebM, MOV, Audio, Images, .adrp</span>
+    </label>
+    <div class="media-list" id="mediaList"><div class="empty-hint" style="position:static;text-align:center;padding:8px">No media imported yet.</div></div>
   </div>
+
   <div class="section">
-    <h3>Audio & Beat Sync</h3>
+    <h3>Effects Library <span class="muted" style="font-size:10px">Click to add to Timeline</span></h3>
+    <div class="fx-library" id="fxLibrary"></div>
+  </div>
+
+  <div class="section">
+    <h3>Audio Beat Sync</h3>
     <div class="fx-card">
       <div class="fx-head">
-        <span>Audio-Reactive Pulse</span>
+        <span>React to Bass</span>
         <input type="checkbox" id="audioReactive" checked>
       </div>
       <div class="field">
         <label>Bass Reactivity <span id="v_react">1.20x</span></label>
         <input type="range" id="reactivity" min="0" max="3" step="0.05" value="1.2">
       </div>
-      <div class="hint">Drives camera zoom bump, chromatic aberration & flash from video/audio bass frequencies.</div>
     </div>
-  </div>
-  <div class="section">
-    <h3>Soundfont manager</h3>
-    <div class="field"><label>Import SoundFont (.sf2 / .sf3)</label><input id="sfInput" type="file" accept=".sf2,.sf3,audio/*"></div>
-    <div class="hint" id="sfStatus">No SoundFont loaded.</div>
-    <div class="field"><label>MIDI file (optional)</label><input id="midiInput" type="file" accept=".mid,.midi,audio/midi"></div>
-    <button type="button" id="previewTone">Preview test tone</button>
   </div>
 </aside>
 
@@ -86,14 +119,16 @@ dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-
       <canvas id="glCanvas" width="1920" height="1080"></canvas>
       <div class="placeholder" id="placeholder">
         <div style="font-size:34px">▶</div>
-        <strong>Your WebGL Effect Preview</strong>
-        <p id="placeholderMsg">Click "+ Import Media" or drop a video / .adrp file to start.</p>
+        <strong>Import Video &amp; Add Effects to Timeline</strong>
+        <p id="placeholderMsg" style="margin:0;max-width:360px">Click "+ Import Video / Media" or drag a video file anywhere onto this page.</p>
+        <button type="button" class="primary" id="placeholderDemoBtn" style="margin-top:6px">▶ Load Demo Clip + Sample Effects</button>
       </div>
     </div>
   </div>
   <div class="transport">
     <button type="button" id="play">▶ Play</button>
     <button type="button" id="stop">■</button>
+    <button type="button" id="unmuteBtn" style="display:none">🔊 Unmute</button>
     <input type="range" id="scrub" min="0" max="1000" value="0">
     <span class="muted" id="duration">00:00</span>
   </div>
@@ -102,86 +137,54 @@ dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-
 <section class="timeline">
   <div class="tlhead">
     <strong>Timeline</strong>
-    <button type="button" id="triggerImpact">⚡ Trigger Hit Impact</button>
-    <button type="button" id="deleteClip">Delete selected</button>
-    <span class="muted" id="statusMsg" style="margin-left:auto">Ready — import a video or image</span>
+    <button type="button" class="small" id="quickAddFx">+ Add Effect at Playhead</button>
+    <button type="button" class="small" id="triggerImpact">⚡ Beat Hit</button>
+    <button type="button" class="small" id="deleteClip">Delete Selected</button>
+    <span class="muted" id="statusMsg" style="margin-left:auto;font-size:11px;color:#9ff7e2">Ready — import a video or click Demo Clip</span>
   </div>
-  <div class="ruler"><span>00:00</span><span>00:10</span><span>00:20</span><span>00:30</span><span>00:40</span><span>00:50</span></div>
-  <div id="tracks">
-    <div class="track"><div class="trackname">Video 1</div><div class="empty">Drop video or image media here</div></div>
-    <div class="track"><div class="trackname">Shader FX</div><div class="clip fx">Master Shader Rack (Chromatic + Rain + Glitch + CRT)</div></div>
-    <div class="track"><div class="trackname">Audio 1</div><div class="empty">Drop audio media here</div></div>
+  <div class="tl-scroll" id="tlScroll">
+    <div class="tl-inner" id="tlInner">
+      <div class="ruler" id="ruler"></div>
+      <div class="playhead" id="playhead"></div>
+      <div class="track">
+        <div class="trackname">Video 1</div>
+        <div class="tracklane" id="laneVideo"><div class="empty-hint">Video &amp; image clips appear here (click to resize/move)</div></div>
+      </div>
+      <div class="track">
+        <div class="trackname" style="color:#e072d8">Effects FX 1</div>
+        <div class="tracklane" id="laneFx1"><div class="empty-hint">Add effects from the left library — drag or resize edges for timing</div></div>
+      </div>
+      <div class="track">
+        <div class="trackname" style="color:#e072d8">Effects FX 2</div>
+        <div class="tracklane" id="laneFx2"><div class="empty-hint">Layer a second simultaneous effect track here</div></div>
+      </div>
+      <div class="track">
+        <div class="trackname">Audio 1</div>
+        <div class="tracklane" id="laneAudio"><div class="empty-hint">Audio clips appear here</div></div>
+      </div>
+    </div>
   </div>
 </section>
 
 <aside class="panel right">
   <div class="section">
-    <h3>Shader Presets <button type="button" class="small" id="resetFx">Reset</button></h3>
-    <div class="preset-grid">
-      <button type="button" class="small" data-preset="fnf">🌈 FNF Overdrive</button>
-      <button type="button" class="small" data-preset="rain">🌧️ Rainy Prism</button>
-      <button type="button" class="small" data-preset="glitch">⚡ Glitch Chaos</button>
-      <button type="button" class="small" data-preset="noir">🖤 Noir / Greyscale</button>
-      <button type="button" class="small" data-preset="clean" style="grid-column:1/-1">✨ Clean / Off</button>
+    <h3>Inspector <span id="inspectorType" class="badge">NONE</span></h3>
+    <div id="inspectorBody">
+      <div class="hint">Click a <strong>Video clip</strong> on the timeline to change its <strong>Size (Scale), Position, Rotation &amp; Opacity</strong>, or click an <strong>Effect clip</strong> to edit its intensity &amp; timing.</div>
     </div>
   </div>
 
   <div class="section">
-    <h3>Video Effects Rack</h3>
-
-    <div class="fx-card">
-      <div class="fx-head"><span>1. Chromatic Aberration (RGB)</span><input type="checkbox" id="en_chroma" checked></div>
-      <div class="field"><label>RGB Split <span id="v_chroma">0.014</span></label><input type="range" id="chroma" min="0" max="0.06" step="0.001" value="0.014"></div>
-    </div>
-
-    <div class="fx-card">
-      <div class="fx-head"><span>2. Raindrops on Lens</span><input type="checkbox" id="en_rain" checked></div>
-      <div class="field"><label>Rain Density / Refraction <span id="v_rain">0.75</span></label><input type="range" id="rain" min="0" max="1.5" step="0.05" value="0.75"></div>
-    </div>
-
-    <div class="fx-card">
-      <div class="fx-head"><span>3. Camera Shake & Zoom Bump</span><input type="checkbox" id="en_shake" checked></div>
-      <div class="field"><label>Shake Intensity <span id="v_shake">0.35</span></label><input type="range" id="shake" min="0" max="1.5" step="0.05" value="0.35"></div>
-      <div class="field"><label>Zoom Pulse <span id="v_zoom">1.06x</span></label><input type="range" id="zoom" min="0.8" max="1.5" step="0.01" value="1.06"></div>
-      <div class="field"><label>Camera Tilt / Swing <span id="v_tilt">0.04</span></label><input type="range" id="tilt" min="0" max="0.35" step="0.01" value="0.04"></div>
-    </div>
-
-    <div class="fx-card">
-      <div class="fx-head"><span>4. Glitch & Slice Tear</span><input type="checkbox" id="en_glitch" checked></div>
-      <div class="field"><label>Glitch Amount <span id="v_glitch">0.25</span></label><input type="range" id="glitch" min="0" max="1" step="0.02" value="0.25"></div>
-    </div>
-
-    <div class="fx-card">
-      <div class="fx-head"><span>5. Lens Warp / Barrel</span><input type="checkbox" id="en_warp" checked></div>
-      <div class="field"><label>Lens Distortion <span id="v_warp">0.12</span></label><input type="range" id="warp" min="-0.5" max="0.6" step="0.02" value="0.12"></div>
-    </div>
-
-    <div class="fx-card">
-      <div class="fx-head"><span>6. CRT Scanlines & Vignette</span><input type="checkbox" id="en_crt" checked></div>
-      <div class="field"><label>Scanline Strength <span id="v_crt">0.35</span></label><input type="range" id="crt" min="0" max="1" step="0.05" value="0.35"></div>
-    </div>
-
-    <div class="fx-card">
-      <div class="fx-head"><span>7. Color Grade, Greyscale & Flash</span><input type="checkbox" id="en_grade" checked></div>
-      <div class="field"><label>Greyscale <span id="v_grey">0.00</span></label><input type="range" id="grey" min="0" max="1" step="0.05" value="0"></div>
-      <div class="field"><label>Saturation Boost <span id="v_sat">1.35</span></label><input type="range" id="sat" min="0" max="2.5" step="0.05" value="1.35"></div>
-      <div class="field"><label>Invert / Strobe Flash <span id="v_invert">0.00</span></label><input type="range" id="invert" min="0" max="1" step="0.05" value="0"></div>
-    </div>
-  </div>
-
-  <div class="section">
-    <h3>Project settings</h3>
-    <div class="field"><label>Canvas preset</label><select id="aspect"><option value="16:9">PC / YouTube · 16:9</option><option value="9:16">Mobile / Shorts · 9:16</option><option value="1:1">Square · 1:1</option><option value="4:5">Portrait · 4:5</option><option value="custom">Custom dimensions</option></select></div>
+    <h3>Project Canvas</h3>
+    <div class="field"><label>Aspect preset</label><select id="aspect"><option value="16:9">YouTube / PC · 16:9</option><option value="9:16">Shorts / TikTok · 9:16</option><option value="1:1">Square · 1:1</option><option value="4:5">Portrait · 4:5</option><option value="custom">Custom</option></select></div>
     <div class="row"><div class="field"><label>Width</label><input id="width" type="number" value="1920" min="16" max="3840"></div><div class="field"><label>Height</label><input id="height" type="number" value="1080" min="16" max="2160"></div></div>
   </div>
-
-  <div class="section"><h3>Selected media</h3><div id="properties" class="empty">Select a clip to view its properties.</div></div>
 </aside>
 </main>
 
 <dialog id="exportDialog">
-  <h2>Export Video (60 FPS Shader Render)</h2>
-  <p class="hint">Renders the WebGL shader pipeline + audio directly at locked 60 FPS.</p>
+  <h2>Export Video (60 FPS Timeline Render)</h2>
+  <p class="hint">Renders your resized video + active timeline effects + audio at 60 FPS.</p>
   <div class="row">
     <div class="field"><label>Resolution</label>
       <select id="exportRes">
@@ -203,10 +206,9 @@ dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-
   </div>
   <div class="field"><label>Format</label>
     <select id="format">
-      <option value="video/mp4;codecs=avc1,mp4a.40.2">MPEG-4 / MP4 (H.264 — if browser supports)</option>
-      <option value="video/mp4">MP4 / MPEG (Browser default)</option>
-      <option value="video/webm;codecs=vp9,opus">WebM (VP9 + Opus — high quality 60fps)</option>
-      <option value="video/webm;codecs=vp8,opus">WebM (VP8 — fast 60fps)</option>
+      <option value="video/webm;codecs=vp9,opus">WebM (VP9 — Recommended 60fps)</option>
+      <option value="video/webm;codecs=vp8,opus">WebM (VP8 — Fast 60fps)</option>
+      <option value="video/mp4">MP4 / MPEG (If browser supports)</option>
     </select>
   </div>
   <div class="progress"><div id="progressBar"></div></div>
@@ -219,27 +221,77 @@ dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-
 
 <script>
 const $=id=>document.getElementById(id);
-let media=[], selected=null, currentVideo=null, currentImage=null, currentAudio=null;
+const PX_PER_SEC = 28;
+let timelineDuration = 45;
+let currentTimeSec = 0;
+let isPlaying = false;
+
+let media=[], timelineClips=[], selectedClipId=null;
+let currentVideo=null, currentImage=null, currentAudio=null, demoMode=false;
 let recorder=null, chunks=[], isExporting=false, impactBoost=0, projectName='Untitled.adrp';
 
-// --- Media Type & MPEG Extension Helper ---
-const VIDEO_EXTS=/\.(mp4|m4v|mpeg|mpg|mpe|m2v|ts|mts|m2ts|webm|mov|mkv|avi|ogv)$/i;
+function setStatus(msg, isErr=false){
+  const el=$('statusMsg');
+  if(!el) return;
+  el.textContent=msg;
+  el.style.color=isErr?'#ff7b89':'#9ff7e2';
+}
+window.addEventListener('error',e=>setStatus('Error: '+e.message,true));
+
+// --- 16-Effect Catalog ---
+const EFFECT_DEFS = [
+  { type:'chroma',  icon:'🌈', name:'Chromatic RGB',     defaultVal:0.65, paramLabel:'RGB Split' },
+  { type:'rain',    icon:'🌧️', name:'Raindrops Lens',    defaultVal:0.75, paramLabel:'Rain Density' },
+  { type:'shake',   icon:'📳', name:'Shake & Zoom Bump', defaultVal:0.60, paramLabel:'Shake / Bump' },
+  { type:'glitch',  icon:'⚡', name:'Glitch Slice Tear', defaultVal:0.55, paramLabel:'Glitch Amount' },
+  { type:'pixel',   icon:'👾', name:'Pixelate / 8-Bit',  defaultVal:0.50, paramLabel:'Block Size' },
+  { type:'kaleid',  icon:'❄️', name:'Kaleidoscope',      defaultVal:0.50, paramLabel:'Mirror Segments' },
+  { type:'swirl',   icon:'🌀', name:'Swirl / Vortex',    defaultVal:0.45, paramLabel:'Twist Angle' },
+  { type:'warp',    icon:'🔮', name:'Fisheye Lens',      defaultVal:0.55, paramLabel:'Lens Bend' },
+  { type:'radblur', icon:'💨', name:'Radial Zoom Blur',  defaultVal:0.55, paramLabel:'Blur Streak' },
+  { type:'halftone',icon:'🔵', name:'Halftone Dots',     defaultVal:0.60, paramLabel:'Dot Grid' },
+  { type:'neon',    icon:'✨', name:'Neon Edge Glow',    defaultVal:0.65, paramLabel:'Edge Glow' },
+  { type:'vhs',     icon:'📼', name:'VHS Tape Noise',    defaultVal:0.60, paramLabel:'Tape Tracking' },
+  { type:'crt',     icon:'📺', name:'CRT Scanlines',     defaultVal:0.65, paramLabel:'Scanlines & Vignette' },
+  { type:'hue',     icon:'🎨', name:'Hue Rainbow Shift', defaultVal:0.50, paramLabel:'Hue Cycle Speed' },
+  { type:'grey',    icon:'🖤', name:'Greyscale / Noir',  defaultVal:1.00, paramLabel:'Desaturate' },
+  { type:'invert',  icon:'⚡', name:'Invert / Flash',    defaultVal:1.00, paramLabel:'Invert Mix' }
+];
+
+EFFECT_DEFS.forEach(def=>{
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='fx-lib-btn';
+  btn.innerHTML=`<span>${def.icon} ${def.name}</span><strong>＋</strong>`;
+  btn.onclick=()=>addEffectClipToTimeline(def.type);
+  $('fxLibrary').append(btn);
+});
+
+// --- Media Type & DataURL Helpers ---
+const VIDEO_EXTS=/\.(mp4|m4v|mpeg|mpg|mpe|m2v|ts|mts|m2ts|webm|mov|mkv|avi|ogv|3gp)$/i;
 const AUDIO_EXTS=/\.(mp3|wav|ogg|flac|aac|m4a|opus|weba)$/i;
 const IMAGE_EXTS=/\.(png|jpe?g|gif|webp|bmp|svg|avif)$/i;
 
 function resolveMediaType(file){
   if(file.type && (file.type.startsWith('video/') || file.type.startsWith('audio/') || file.type.startsWith('image/'))) return file.type;
   const n=file.name||'';
-  if(/\.(mpeg|mpg|mpe|m2v)$/i.test(n)) return 'video/mpeg';
-  if(/\.(mp4|m4v)$/i.test(n)) return 'video/mp4';
-  if(/\.ts$/i.test(n)) return 'video/mp2t';
   if(VIDEO_EXTS.test(n)) return 'video/mp4';
   if(AUDIO_EXTS.test(n)) return 'audio/mpeg';
   if(IMAGE_EXTS.test(n)) return 'image/png';
-  return file.type || 'video/mp4';
+  return 'video/mp4';
 }
 
-// --- Web Audio API Beat Analyzer + Export Audio Routing ---
+function dataUrlToBlob(dataUrl){
+  const parts=dataUrl.split(',');
+  const mimeMatch=parts[0].match(/:(.*?);/);
+  const mime=mimeMatch?mimeMatch[1]:'application/octet-stream';
+  const raw=atob(parts[1]);
+  const arr=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++) arr[i]=raw.charCodeAt(i);
+  return new Blob([arr],{type:mime});
+}
+
+// --- Web Audio API Beat Analyzer ---
 let audioCtx=null, analyser=null, freqData=null, audioDest=null, connectedMedia=new WeakSet();
 function ensureAudio(){
   try{
@@ -253,7 +305,7 @@ function ensureAudio(){
       audioDest=audioCtx.createMediaStreamDestination();
     }
     if(audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
-  }catch(e){console.warn('AudioContext init skipped:',e);}
+  }catch(e){}
 }
 function connectAudioElement(el){
   if(!el || connectedMedia.has(el)) return;
@@ -265,36 +317,75 @@ function connectAudioElement(el){
     analyser.connect(audioCtx.destination);
     analyser.connect(audioDest);
     connectedMedia.add(el);
-  }catch(e){console.warn('Audio hook:',e);}
+  }catch(e){}
 }
 function getBassEnergy(){
+  if(demoMode && $('audioReactive').checked){
+    const beat=Math.pow(Math.max(0,Math.sin(performance.now()*0.0065)),6);
+    return beat*0.65*parseFloat($('reactivity').value);
+  }
   if(!analyser || !freqData || !$('audioReactive').checked) return 0;
   try{
     analyser.getByteFrequencyData(freqData);
     let sum=0;
     for(let i=0;i<10;i++) sum+=freqData[i];
-    const avg=(sum/10)/255;
-    return Math.pow(avg,1.6)*parseFloat($('reactivity').value);
+    return Math.pow((sum/10)/255,1.6)*parseFloat($('reactivity').value);
   }catch(e){return 0;}
 }
 
-// --- Safe WebGL Shader Engine (WebGL2 with WebGL1 + 2D Fallback) ---
+// --- Offscreen Compositor ---
+const compCanvas=document.createElement('canvas');
+compCanvas.width=1920; compCanvas.height=1080;
+const compCtx=compCanvas.getContext('2d');
+
+const demoCanvas=document.createElement('canvas');
+demoCanvas.width=1280; demoCanvas.height=720;
+const demoCtx=demoCanvas.getContext('2d');
+function drawDemoFrame(t){
+  const w=demoCanvas.width, h=demoCanvas.height;
+  const g=demoCtx.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,'#181236'); g.addColorStop(0.5,'#3d1d6e'); g.addColorStop(1,'#0f2b46');
+  demoCtx.fillStyle=g; demoCtx.fillRect(0,0,w,h);
+  demoCtx.strokeStyle='rgba(169,157,255,0.28)'; demoCtx.lineWidth=2;
+  for(let i=0;i<14;i++){
+    const y=h*0.45 + Math.pow(i/13,1.8)*h*0.55;
+    demoCtx.beginPath(); demoCtx.moveTo(0,y); demoCtx.lineTo(w,y); demoCtx.stroke();
+  }
+  const cols=['#ff4d94','#38e8ff','#7cff6b','#ffe14d'];
+  for(let i=0;i<4;i++){
+    const cx=w*(0.26 + i*0.16);
+    const cy=h*0.42 + Math.sin(t*4 + i*1.3)*55;
+    const rad=52 + Math.sin(t*8 + i)*12;
+    demoCtx.fillStyle=cols[i];
+    demoCtx.beginPath(); demoCtx.arc(cx,cy,rad,0,Math.PI*2); demoCtx.fill();
+    demoCtx.lineWidth=6; demoCtx.strokeStyle='#ffffff'; demoCtx.stroke();
+  }
+  demoCtx.fillStyle='#ffffff';
+  demoCtx.font='bold 44px system-ui, sans-serif';
+  demoCtx.textAlign='center';
+  demoCtx.fillText('ANDRESTUDIO TIMELINE FX', w/2, 110);
+}
+
+// --- WebGL2 Multi-Effect Shader Engine ---
 const glCanvas=$('glCanvas');
 let gl=null, isWebGL2=false, prog=null, tex=null, U={}, use2DFallback=false, ctx2d=null;
 
+const UNIFORM_NAMES=[
+  'u_time','u_res','u_bass',
+  'u_chroma','u_rain','u_shake','u_glitch','u_pixel','u_kaleid',
+  'u_swirl','u_warp','u_radblur','u_halftone','u_neon','u_vhs',
+  'u_crt','u_hue','u_grey','u_invert'
+];
+
 function initGraphics(){
-  gl=glCanvas.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false});
-  if(gl){
-    isWebGL2=true;
-  }else{
-    gl=glCanvas.getContext('webgl',{preserveDrawingBuffer:true,antialias:false}) ||
-       glCanvas.getContext('experimental-webgl',{preserveDrawingBuffer:true});
-  }
+  gl=glCanvas.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false}) ||
+     glCanvas.getContext('webgl',{preserveDrawingBuffer:true,antialias:false});
+  isWebGL2 = (typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext);
 
   if(!gl){
     use2DFallback=true;
     ctx2d=glCanvas.getContext('2d');
-    $('fpsBadge').textContent='2D FALLBACK ENGINE';
+    $('fpsBadge').textContent='2D ENGINE';
     return;
   }
 
@@ -321,18 +412,24 @@ out vec4 outColor;
 uniform sampler2D u_tex;
 uniform float u_time;
 uniform vec2 u_res;
+uniform float u_bass;
+
 uniform float u_chroma;
 uniform float u_rain;
 uniform float u_shake;
-uniform float u_zoom;
-uniform float u_tilt;
 uniform float u_glitch;
+uniform float u_pixel;
+uniform float u_kaleid;
+uniform float u_swirl;
 uniform float u_warp;
+uniform float u_radblur;
+uniform float u_halftone;
+uniform float u_neon;
+uniform float u_vhs;
 uniform float u_crt;
+uniform float u_hue;
 uniform float u_grey;
-uniform float u_sat;
 uniform float u_invert;
-uniform float u_bass;
 
 float hash(vec2 p){
   p=fract(p*vec2(123.34,456.21));
@@ -358,75 +455,140 @@ vec2 rainDrops(vec2 uv, float t, float scale){
   return d*mask*2.2 + vec2(d.x,0.0)*trail*0.6;
 }
 
-vec2 barrelWarp(vec2 uv, float k){
-  vec2 c=uv-0.5;
-  float r2=dot(c,c);
-  return 0.5 + c*(1.0 + k*r2);
+vec3 hueShift(vec3 col, float shift){
+  const vec3 k=vec3(0.57735);
+  float c=cos(shift), s=sin(shift);
+  return vec3(col*c + cross(k,col)*s + k*dot(k,col)*(1.0-c));
 }
 
 void main(){
   float bass=u_bass;
   vec2 uv=v_uv;
 
-  float totalZoom=u_zoom + bass*0.12;
-  float angle=sin(u_time*3.2)*u_tilt*(1.0+bass*1.5);
-  vec2 centered=uv-0.5;
-  centered.x*=u_res.x/u_res.y;
-  float ca=cos(angle), sa=sin(angle);
-  centered=mat2(ca,-sa,sa,ca)*centered;
-  centered.x/=u_res.x/u_res.y;
-  uv=0.5 + centered/max(totalZoom,0.2);
-
-  float shakeAmt=u_shake*(0.006 + bass*0.02);
-  vec2 shakeOff=(vec2(hash(vec2(u_time*41.0,1.0)),hash(vec2(1.0,u_time*37.0)))-0.5)*2.0*shakeAmt;
-  uv+=shakeOff;
-
-  if(abs(u_warp)>0.001){
-    uv=barrelWarp(uv, u_warp*(1.0+bass*0.8));
+  if(u_shake>0.001){
+    float z=1.0 + u_shake*0.12 + bass*u_shake*0.16;
+    float ang=sin(u_time*4.0)*u_shake*0.08*(1.0+bass);
+    vec2 c=uv-0.5;
+    c.x*=u_res.x/u_res.y;
+    float ca=cos(ang), sa=sin(ang);
+    c=mat2(ca,-sa,sa,ca)*c;
+    c.x/=u_res.x/u_res.y;
+    uv=0.5 + c/z;
+    float sh=u_shake*(0.008 + bass*0.025);
+    uv+=(vec2(hash(vec2(u_time*43.0,1.0)),hash(vec2(1.0,u_time*39.0)))-0.5)*2.0*sh;
   }
 
-  float gStrength=u_glitch*(0.4+bass*1.6);
-  if(gStrength>0.01){
-    float sliceY=floor(uv.y*22.0 + floor(u_time*18.0));
-    float rnd=hash(vec2(sliceY,floor(u_time*24.0)));
-    if(rnd < gStrength*0.38){
-      uv.x += (hash(vec2(sliceY,u_time))-0.5)*0.14*gStrength;
+  if(u_swirl>0.001){
+    vec2 c=uv-0.5;
+    float r=length(c);
+    float theta=atan(c.y,c.x) + u_swirl*4.5*max(0.0, 0.65-r)*(1.0+bass*0.5);
+    uv=0.5 + r*vec2(cos(theta),sin(theta));
+  }
+
+  if(u_kaleid>0.001){
+    vec2 c=uv-0.5;
+    float segs=floor(mix(4.0,12.0,u_kaleid));
+    float r=length(c);
+    float a=atan(c.y,c.x);
+    float ma=mod(a, 6.28318/segs);
+    ma=abs(ma - 3.14159/segs);
+    uv=0.5 + r*vec2(cos(ma),sin(ma));
+  }
+
+  if(u_warp>0.001){
+    vec2 c=uv-0.5;
+    float r2=dot(c,c);
+    uv=0.5 + c*(1.0 + u_warp*0.95*r2*(1.0+bass*0.6));
+  }
+
+  if(u_pixel>0.001){
+    float blocks=mix(240.0, 28.0, u_pixel);
+    vec2 grid=vec2(blocks, blocks*(u_res.y/u_res.x));
+    uv=floor(uv*grid)/grid;
+  }
+
+  if(u_glitch>0.001){
+    float gStr=u_glitch*(0.5+bass*1.4);
+    float sliceY=floor(uv.y*24.0 + floor(u_time*20.0));
+    if(hash(vec2(sliceY,floor(u_time*25.0))) < gStr*0.42){
+      uv.x+=(hash(vec2(sliceY,u_time))-0.5)*0.18*gStr;
     }
+  }
+  if(u_vhs>0.001){
+    float bar=smoothstep(0.92,1.0,sin(uv.y*12.0 - u_time*5.0));
+    uv.x += bar*0.03*u_vhs + (hash(vec2(uv.y*100.0,u_time))-0.5)*0.008*u_vhs;
   }
 
   vec2 rainOff=vec2(0.0);
-  if(u_rain>0.01){
+  if(u_rain>0.001){
     rainOff += rainDrops(uv, u_time, 9.0)*0.16*u_rain;
     rainOff += rainDrops(uv+0.37, u_time*1.25, 16.0)*0.11*u_rain;
     uv += rainOff;
   }
 
-  float caAmt=u_chroma*(1.0 + bass*2.2) + length(rainOff)*0.45;
+  float caAmt=(u_chroma*0.03)*(1.0 + bass*2.0) + length(rainOff)*0.45 + u_vhs*0.008;
   vec2 dir=(uv-0.5)*caAmt*2.2 + vec2(caAmt*0.5,0.0);
-  float r=texture(u_tex, clamp(uv+dir,0.001,0.999)).r;
-  float g=texture(u_tex, clamp(uv,0.001,0.999)).g;
-  float b=texture(u_tex, clamp(uv-dir,0.001,0.999)).b;
-  vec3 col=vec3(r,g,b);
+  vec3 col;
+  if(u_radblur>0.001){
+    vec3 acc=vec3(0.0);
+    vec2 bdir=(uv-0.5)*u_radblur*0.04*(1.0+bass);
+    for(int i=0;i<8;i++){
+      float fi=float(i)/7.0;
+      vec2 suv=clamp(uv - bdir*fi, 0.001, 0.999);
+      acc.r += texture(u_tex, clamp(suv+dir,0.001,0.999)).r;
+      acc.g += texture(u_tex, suv).g;
+      acc.b += texture(u_tex, clamp(suv-dir,0.001,0.999)).b;
+    }
+    col=acc/8.0;
+  }else{
+    col.r=texture(u_tex, clamp(uv+dir,0.001,0.999)).r;
+    col.g=texture(u_tex, clamp(uv,0.001,0.999)).g;
+    col.b=texture(u_tex, clamp(uv-dir,0.001,0.999)).b;
+  }
 
-  if(u_rain>0.01 && length(rainOff)>0.002){
+  if(u_rain>0.001 && length(rainOff)>0.002){
     col += vec3(0.15,0.22,0.3)*length(rainOff)*14.0*u_rain;
   }
 
-  float luma=dot(col,vec3(0.299,0.587,0.114));
-  col=mix(vec3(luma), col, u_sat + bass*0.35);
-  col += bass*0.14;
+  if(u_neon>0.001){
+    vec2 px=2.0/u_res;
+    vec3 c1=texture(u_tex, clamp(uv+vec2(px.x,0.0),0.001,0.999)).rgb;
+    vec3 c2=texture(u_tex, clamp(uv+vec2(0.0,px.y),0.001,0.999)).rgb;
+    float edge=length(col-c1)+length(col-c2);
+    vec3 glowCol=hueShift(vec3(0.2,0.9,1.0), u_time*2.0);
+    col = mix(col, col*0.35 + glowCol*edge*3.2, u_neon);
+  }
 
-  float greyLuma=dot(col,vec3(0.299,0.587,0.114));
-  col=mix(col, vec3(greyLuma), clamp(u_grey, 0.0, 1.0));
+  if(u_halftone>0.001){
+    float scale=mix(140.0, 45.0, u_halftone);
+    vec2 grid=fract(v_uv*vec2(scale, scale*(u_res.y/u_res.x)))-0.5;
+    float l=dot(col,vec3(0.299,0.587,0.114));
+    float dotMask=smoothstep(l*0.65, l*0.65-0.08, length(grid));
+    col=mix(col, col*dotMask*1.35, u_halftone);
+  }
 
-  float inv=clamp(u_invert + max(0.0, bass-0.75)*1.4, 0.0, 1.0);
-  col=mix(col, 1.0-col, inv);
+  if(u_vhs>0.001){
+    col += (hash(v_uv*u_res + u_time*90.0)-0.5)*0.22*u_vhs;
+  }
 
-  if(u_crt>0.01){
+  if(u_hue>0.001){
+    col=hueShift(col, u_time*u_hue*6.28318);
+  }
+
+  if(u_grey>0.001){
+    float gluma=dot(col,vec3(0.299,0.587,0.114));
+    col=mix(col, vec3(gluma), clamp(u_grey,0.0,1.0));
+  }
+
+  if(u_invert>0.001){
+    col=mix(col, 1.0-col, clamp(u_invert,0.0,1.0));
+  }
+
+  if(u_crt>0.001){
     float scan=sin(v_uv.y*u_res.y*1.2)*0.5+0.5;
-    col *= mix(1.0, 0.68 + 0.32*scan, u_crt);
+    col *= mix(1.0, 0.65 + 0.35*scan, u_crt);
     vec2 vig=v_uv*(1.0-v_uv.yx);
-    float v=pow(vig.x*vig.y*16.0, 0.25*u_crt);
+    float v=pow(vig.x*vig.y*16.0, 0.28*u_crt);
     col *= clamp(v,0.0,1.0);
   }
 
@@ -435,37 +597,15 @@ void main(){
 precision mediump float;
 varying vec2 v_uv;
 uniform sampler2D u_tex;
-uniform float u_time;
-uniform vec2 u_res;
 uniform float u_chroma;
-uniform float u_rain;
-uniform float u_shake;
-uniform float u_zoom;
-uniform float u_tilt;
-uniform float u_glitch;
-uniform float u_warp;
-uniform float u_crt;
 uniform float u_grey;
-uniform float u_sat;
 uniform float u_invert;
-uniform float u_bass;
-
-float hash(vec2 p){
-  p=fract(p*vec2(123.34,456.21));
-  p+=dot(p,p+45.32);
-  return fract(p.x*p.y);
-}
 void main(){
-  float bass=u_bass;
-  vec2 uv=0.5 + (v_uv-0.5)/max(u_zoom + bass*0.12, 0.2);
-  float caAmt=u_chroma*(1.0+bass*2.2);
-  vec2 dir=(uv-0.5)*caAmt*2.2 + vec2(caAmt*0.5,0.0);
-  float r=texture2D(u_tex, clamp(uv+dir,0.001,0.999)).r;
-  float g=texture2D(u_tex, clamp(uv,0.001,0.999)).g;
-  float b=texture2D(u_tex, clamp(uv-dir,0.001,0.999)).b;
+  vec2 dir=(v_uv-0.5)*u_chroma*0.06;
+  float r=texture2D(u_tex, clamp(v_uv+dir,0.001,0.999)).r;
+  float g=texture2D(u_tex, clamp(v_uv,0.001,0.999)).g;
+  float b=texture2D(u_tex, clamp(v_uv-dir,0.001,0.999)).b;
   vec3 col=vec3(r,g,b);
-  float luma=dot(col,vec3(0.299,0.587,0.114));
-  col=mix(vec3(luma), col, u_sat);
   col=mix(col, vec3(dot(col,vec3(0.299,0.587,0.114))), clamp(u_grey,0.0,1.0));
   col=mix(col, 1.0-col, clamp(u_invert,0.0,1.0));
   gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
@@ -476,4 +616,728 @@ void main(){
       const s=gl.createShader(type);
       gl.shaderSource(s,src);
       gl.compileShader(s);
-      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      return s;
+    }
+    prog=gl.createProgram();
+    gl.attachShader(prog,compileShader(gl.VERTEX_SHADER,VS));
+    gl.attachShader(prog,compileShader(gl.FRAGMENT_SHADER,FS));
+    gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+
+    const buf=gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1, 1,-1, -1,1, 1,1]),gl.STATIC_DRAW);
+    const aPos=gl.getAttribLocation(prog,'a_pos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos,2,gl.FLOAT,false,0,0);
+
+    tex=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([10,11,16,255]));
+
+    UNIFORM_NAMES.forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+  }catch(err){
+    use2DFallback=true;
+    ctx2d=glCanvas.getContext('2d');
+    $('fpsBadge').textContent='2D ENGINE';
+  }
+}
+initGraphics();
+
+// --- Timeline Rendering, Dragging & Resizing ---
+function buildRuler(){
+  const ruler=$('ruler');
+  ruler.innerHTML='';
+  $('tlInner').style.width=(96 + timelineDuration*PX_PER_SEC)+'px';
+  for(let s=0; s<=timelineDuration; s+=5){
+    const tick=document.createElement('div');
+    tick.className='ruler-tick';
+    tick.style.left=(s*PX_PER_SEC)+'px';
+    tick.textContent=`00:${String(s).padStart(2,'0')}`;
+    ruler.append(tick);
+  }
+}
+buildRuler();
+
+$('ruler').onclick=e=>{
+  const rect=$('ruler').getBoundingClientRect();
+  const x=Math.max(0, e.clientX - rect.left);
+  seekTo(x / PX_PER_SEC);
+};
+
+function seekTo(sec){
+  currentTimeSec=Math.max(0, Math.min(timelineDuration, sec));
+  updatePlayheadUI();
+  const vClip=getActiveVideoClip(currentTimeSec);
+  if(vClip && currentVideo){
+    const localT=Math.max(0, currentTimeSec - vClip.start);
+    if(isFinite(currentVideo.duration) && currentVideo.duration>0){
+      currentVideo.currentTime = localT % currentVideo.duration;
+    }
+  }
+}
+
+function updatePlayheadUI(){
+  $('playhead').style.left=(96 + currentTimeSec*PX_PER_SEC)+'px';
+  $('timecode').textContent=fmt(currentTimeSec);
+  $('duration').textContent=fmt(timelineDuration);
+  $('scrub').value=Math.round((currentTimeSec/timelineDuration)*1000);
+}
+
+function renderTimelineClips(){
+  ['laneVideo','laneFx1','laneFx2','laneAudio'].forEach(id=>{
+    const lane=$(id);
+    [...lane.querySelectorAll('.clip')].forEach(el=>el.remove());
+  });
+
+  timelineClips.forEach(clip=>{
+    const lane=$(clip.lane);
+    if(!lane) return;
+    const hint=lane.querySelector('.empty-hint');
+    if(hint) hint.style.display='none';
+
+    const el=document.createElement('div');
+    el.className='clip' + (clip.kind==='audio'?' audio':'') + (clip.kind==='fx'?' fx':'') + (clip.id===selectedClipId?' selected':'');
+    el.style.left=(clip.start * PX_PER_SEC)+'px';
+    el.style.width=Math.max(24, clip.duration * PX_PER_SEC)+'px';
+    el.innerHTML=`<div class="handle l"></div><span>${escapeHtml(clip.label)}</span><div class="handle r"></div>`;
+
+    el.onmousedown=e=>{
+      e.stopPropagation();
+      selectTimelineClip(clip.id);
+      const startX=e.clientX;
+      const origStart=clip.start;
+      const origDur=clip.duration;
+      const isLeft=e.target.classList.contains('l');
+      const isRight=e.target.classList.contains('r');
+
+      const onMove=ev=>{
+        const dx=(ev.clientX - startX)/PX_PER_SEC;
+        if(isLeft){
+          const newStart=Math.max(0, Math.min(origStart+origDur-0.4, origStart+dx));
+          clip.duration = origDur + (origStart - newStart);
+          clip.start = newStart;
+        }else if(isRight){
+          clip.duration = Math.max(0.4, origDur + dx);
+        }else{
+          clip.start = Math.max(0, origStart + dx);
+        }
+        el.style.left=(clip.start * PX_PER_SEC)+'px';
+        el.style.width=Math.max(24, clip.duration * PX_PER_SEC)+'px';
+        if(selectedClipId===clip.id) refreshInspectorTiming(clip);
+      };
+      const onUp=()=>{
+        window.removeEventListener('mousemove',onMove);
+        window.removeEventListener('mouseup',onUp);
+        ensureTimelineLength();
+      };
+      window.addEventListener('mousemove',onMove);
+      window.addEventListener('mouseup',onUp);
+    };
+
+    lane.append(el);
+  });
+}
+
+function ensureTimelineLength(){
+  let maxEnd=45;
+  timelineClips.forEach(c=>{if(c.start+c.duration+5 > maxEnd) maxEnd=Math.ceil(c.start+c.duration+5);});
+  if(maxEnd!==timelineDuration){
+    timelineDuration=maxEnd;
+    buildRuler();
+  }
+}
+
+// --- Add Clips to Timeline ---
+function addMediaClipToTimeline(m){
+  const isAudio=m.type.startsWith('audio/');
+  const lane=isAudio?'laneAudio':'laneVideo';
+  const existingOnLane=timelineClips.filter(c=>c.lane===lane);
+  const startAt=existingOnLane.reduce((acc,c)=>Math.max(acc,c.start+c.duration),0);
+
+  const clip={
+    id:crypto.randomUUID(),
+    kind:isAudio?'audio':'video',
+    lane,
+    mediaId:m.id,
+    label:m.name,
+    start:startAt,
+    duration:15,
+    scale:100,
+    posX:0,
+    posY:0,
+    rotation:0,
+    opacity:100
+  };
+  timelineClips.push(clip);
+  loadPreviewMedia(m, clip);
+  ensureTimelineLength();
+  renderTimelineClips();
+  selectTimelineClip(clip.id);
+}
+
+function addEffectClipToTimeline(fxType, customStart=null, customDur=5, customVal=null, customLane=null){
+  const def=EFFECT_DEFS.find(d=>d.type===fxType) || EFFECT_DEFS[0];
+  const startAt = customStart!==null ? customStart : +currentTimeSec.toFixed(2);
+  let targetLane = customLane || 'laneFx1';
+  if(!customLane){
+    const overlaps1=timelineClips.some(c=>c.lane==='laneFx1' && startAt>=c.start && startAt<(c.start+c.duration));
+    if(overlaps1) targetLane='laneFx2';
+  }
+  const clip={
+    id:crypto.randomUUID(),
+    kind:'fx',
+    lane:targetLane,
+    fxType:def.type,
+    label:`${def.icon} ${def.name}`,
+    start:startAt,
+    duration:customDur,
+    intensity:customVal!==null ? customVal : def.defaultVal
+  };
+  timelineClips.push(clip);
+  ensureTimelineLength();
+  renderTimelineClips();
+  selectTimelineClip(clip.id);
+  setStatus(`Added "${def.name}" to ${targetLane==='laneFx1'?'Effects FX 1':'Effects FX 2'} at ${fmt(startAt)}`);
+}
+
+$('quickAddFx').onclick=()=>addEffectClipToTimeline('chroma');
+
+// --- Inspector Panel ---
+function selectTimelineClip(id){
+  selectedClipId=id;
+  renderTimelineClips();
+  const clip=timelineClips.find(c=>c.id===id);
+  const body=$('inspectorBody');
+  if(!clip){
+    $('inspectorType').textContent='NONE';
+    body.innerHTML='<div class="hint">Click a clip on the timeline to edit its size, timing &amp; effects.</div>';
+    return;
+  }
+
+  if(clip.kind==='video'){
+    $('inspectorType').textContent='VIDEO / SIZE';
+    body.innerHTML=`
+      <div class="fx-card">
+        <div class="fx-head"><span>🎬 ${escapeHtml(clip.label)}</span></div>
+        <div class="row">
+          <div class="field"><label>Start (s)</label><input id="inp_start" type="number" step="0.1" min="0" value="${clip.start.toFixed(2)}"></div>
+          <div class="field"><label>Duration (s)</label><input id="inp_dur" type="number" step="0.1" min="0.2" value="${clip.duration.toFixed(2)}"></div>
+        </div>
+      </div>
+      <div class="fx-card">
+        <div class="fx-head"><span>📐 Video Size &amp; Transform</span><button type="button" class="small" id="resetTransform">Reset</button></div>
+        <div class="field"><label>Video Size (Scale) <span id="lbl_scale">${clip.scale}%</span></label><input id="inp_scale" type="range" min="10" max="300" step="1" value="${clip.scale}"></div>
+        <div class="field"><label>Position X <span id="lbl_px">${clip.posX}px</span></label><input id="inp_px" type="range" min="-960" max="960" step="5" value="${clip.posX}"></div>
+        <div class="field"><label>Position Y <span id="lbl_py">${clip.posY}px</span></label><input id="inp_py" type="range" min="-540" max="540" step="5" value="${clip.posY}"></div>
+        <div class="field"><label>Rotation <span id="lbl_rot">${clip.rotation}°</span></label><input id="inp_rot" type="range" min="-180" max="180" step="1" value="${clip.rotation}"></div>
+        <div class="field"><label>Opacity <span id="lbl_opa">${clip.opacity}%</span></label><input id="inp_opa" type="range" min="0" max="100" step="1" value="${clip.opacity}"></div>
+      </div>
+    `;
+    $('inp_start').oninput=()=>{clip.start=Math.max(0,+$('inp_start').value);renderTimelineClips();};
+    $('inp_dur').oninput=()=>{clip.duration=Math.max(0.2,+$('inp_dur').value);renderTimelineClips();};
+    $('inp_scale').oninput=()=>{clip.scale=+$('inp_scale').value;$('lbl_scale').textContent=clip.scale+'%';};
+    $('inp_px').oninput=()=>{clip.posX=+$('inp_px').value;$('lbl_px').textContent=clip.posX+'px';};
+    $('inp_py').oninput=()=>{clip.posY=+$('inp_py').value;$('lbl_py').textContent=clip.posY+'px';};
+    $('inp_rot').oninput=()=>{clip.rotation=+$('inp_rot').value;$('lbl_rot').textContent=clip.rotation+'°';};
+    $('inp_opa').oninput=()=>{clip.opacity=+$('inp_opa').value;$('lbl_opa').textContent=clip.opacity+'%';};
+    $('resetTransform').onclick=()=>{
+      clip.scale=100; clip.posX=0; clip.posY=0; clip.rotation=0; clip.opacity=100;
+      selectTimelineClip(clip.id);
+    };
+  }else if(clip.kind==='fx'){
+    const def=EFFECT_DEFS.find(d=>d.type===clip.fxType) || EFFECT_DEFS[0];
+    $('inspectorType').textContent='EFFECT CLIP';
+    body.innerHTML=`
+      <div class="fx-card">
+        <div class="fx-head"><span>${escapeHtml(clip.label)}</span></div>
+        <div class="field"><label>Effect Type</label>
+          <select id="inp_fxType">${EFFECT_DEFS.map(d=>`<option value="${d.type}" ${d.type===clip.fxType?'selected':''}>${d.icon} ${d.name}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>${def.paramLabel} <span id="lbl_int">${Math.round(clip.intensity*100)}%</span></label>
+          <input id="inp_int" type="range" min="0" max="1.5" step="0.02" value="${clip.intensity}">
+        </div>
+        <div class="row">
+          <div class="field"><label>Start (s)</label><input id="inp_start" type="number" step="0.1" min="0" value="${clip.start.toFixed(2)}"></div>
+          <div class="field"><label>Duration (s)</label><input id="inp_dur" type="number" step="0.1" min="0.2" value="${clip.duration.toFixed(2)}"></div>
+        </div>
+        <div class="field"><label>Track Lane</label>
+          <select id="inp_lane">
+            <option value="laneFx1" ${clip.lane==='laneFx1'?'selected':''}>Effects FX 1</option>
+            <option value="laneFx2" ${clip.lane==='laneFx2'?'selected':''}>Effects FX 2</option>
+          </select>
+        </div>
+      </div>
+    `;
+    $('inp_fxType').onchange=()=>{
+      const nd=EFFECT_DEFS.find(d=>d.type===$('inp_fxType').value);
+      clip.fxType=nd.type; clip.label=`${nd.icon} ${nd.name}`;
+      renderTimelineClips(); selectTimelineClip(clip.id);
+    };
+    $('inp_int').oninput=()=>{clip.intensity=+$('inp_int').value;$('lbl_int').textContent=Math.round(clip.intensity*100)+'%';};
+    $('inp_start').oninput=()=>{clip.start=Math.max(0,+$('inp_start').value);renderTimelineClips();};
+    $('inp_dur').oninput=()=>{clip.duration=Math.max(0.2,+$('inp_dur').value);renderTimelineClips();};
+    $('inp_lane').onchange=()=>{clip.lane=$('inp_lane').value;renderTimelineClips();};
+  }else{
+    $('inspectorType').textContent='AUDIO CLIP';
+    body.innerHTML=`
+      <div class="fx-card">
+        <div class="fx-head"><span>🔊 ${escapeHtml(clip.label)}</span></div>
+        <div class="row">
+          <div class="field"><label>Start (s)</label><input id="inp_start" type="number" step="0.1" min="0" value="${clip.start.toFixed(2)}"></div>
+          <div class="field"><label>Duration (s)</label><input id="inp_dur" type="number" step="0.1" min="0.2" value="${clip.duration.toFixed(2)}"></div>
+        </div>
+      </div>
+    `;
+    $('inp_start').oninput=()=>{clip.start=Math.max(0,+$('inp_start').value);renderTimelineClips();};
+    $('inp_dur').oninput=()=>{clip.duration=Math.max(0.2,+$('inp_dur').value);renderTimelineClips();};
+  }
+}
+
+function refreshInspectorTiming(clip){
+  if($('inp_start')) $('inp_start').value=clip.start.toFixed(2);
+  if($('inp_dur')) $('inp_dur').value=clip.duration.toFixed(2);
+}
+
+$('deleteClip').onclick=()=>{
+  if(!selectedClipId) return;
+  timelineClips=timelineClips.filter(c=>c.id!==selectedClipId);
+  selectedClipId=null;
+  renderTimelineClips();
+  selectTimelineClip(null);
+};
+
+// --- Active Clip Evaluators ---
+function getActiveVideoClip(t){
+  return timelineClips.find(c=>c.kind==='video' && t>=c.start && t<=(c.start+c.duration))
+      || timelineClips.find(c=>c.kind==='video');
+}
+
+function getActiveShaderValues(t){
+  const vals={
+    chroma:0, rain:0, shake:0, glitch:0, pixel:0, kaleid:0,
+    swirl:0, warp:0, radblur:0, halftone:0, neon:0, vhs:0,
+    crt:0, hue:0, grey:0, invert:0
+  };
+  timelineClips.forEach(c=>{
+    if(c.kind==='fx' && t>=c.start && t<=(c.start+c.duration)){
+      vals[c.fxType] = Math.max(vals[c.fxType]||0, c.intensity);
+    }
+  });
+  return vals;
+}
+
+// --- 60 FPS Composite + Shader Render Loop ---
+let lastFrameNow=performance.now(), frameCount=0, lastFpsCheck=performance.now();
+
+function renderLoop(now){
+  const dt=Math.min(0.1, (now-lastFrameNow)*0.001);
+  lastFrameNow=now;
+
+  if(isPlaying){
+    if(currentVideo && !currentVideo.paused && !currentVideo.ended){
+      const vClip=getActiveVideoClip(currentTimeSec);
+      currentTimeSec = (vClip ? vClip.start : 0) + currentVideo.currentTime;
+    }else{
+      currentTimeSec += dt;
+      if(currentTimeSec > timelineDuration) currentTimeSec = 0;
+    }
+    updatePlayheadUI();
+  }
+
+  impactBoost=Math.max(0, impactBoost*0.88 - 0.005);
+  const bass=Math.min(1.5, getBassEnergy() + impactBoost);
+
+  if(demoMode) drawDemoFrame(currentTimeSec);
+
+  const rawSource = demoMode ? demoCanvas :
+                    (currentVideo && currentVideo.readyState>=2) ? currentVideo :
+                    (currentImage && currentImage.complete && currentImage.naturalWidth>0) ? currentImage : null;
+
+  compCanvas.width=glCanvas.width;
+  compCanvas.height=glCanvas.height;
+  compCtx.fillStyle='#050507';
+  compCtx.fillRect(0,0,compCanvas.width,compCanvas.height);
+
+  if(rawSource){
+    const vClip=getActiveVideoClip(currentTimeSec);
+    const scale=(vClip ? vClip.scale : 100)/100;
+    const px=vClip ? vClip.posX : 0;
+    const py=vClip ? vClip.posY : 0;
+    const rot=(vClip ? vClip.rotation : 0)*Math.PI/180;
+    const opa=(vClip ? vClip.opacity : 100)/100;
+
+    const sw=rawSource.videoWidth || rawSource.width || compCanvas.width;
+    const sh=rawSource.videoHeight || rawSource.height || compCanvas.height;
+    const fit=Math.min(compCanvas.width/sw, compCanvas.height/sh);
+    const dw=sw*fit*scale;
+    const dh=sh*fit*scale;
+
+    compCtx.save();
+    compCtx.globalAlpha=Math.max(0,Math.min(1,opa));
+    compCtx.translate(compCanvas.width/2 + px, compCanvas.height/2 + py);
+    compCtx.rotate(rot);
+    compCtx.drawImage(rawSource, -dw/2, -dh/2, dw, dh);
+    compCtx.restore();
+  }
+
+  const fx=getActiveShaderValues(currentTimeSec);
+
+  if(use2DFallback && ctx2d){
+    ctx2d.fillStyle='#050507';
+    ctx2d.fillRect(0,0,glCanvas.width,glCanvas.height);
+    ctx2d.filter=`grayscale(${fx.grey}) invert(${fx.invert}) hue-rotate(${fx.hue*360}deg)`;
+    ctx2d.drawImage(compCanvas,0,0,glCanvas.width,glCanvas.height);
+    ctx2d.filter='none';
+  }else if(gl && prog){
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,compCanvas);
+
+    gl.viewport(0,0,glCanvas.width,glCanvas.height);
+    gl.useProgram(prog);
+    gl.uniform1f(U.u_time, currentTimeSec);
+    gl.uniform2f(U.u_res, glCanvas.width, glCanvas.height);
+    gl.uniform1f(U.u_bass, bass);
+
+    gl.uniform1f(U.u_chroma,   fx.chroma);
+    gl.uniform1f(U.u_rain,     fx.rain);
+    gl.uniform1f(U.u_shake,    fx.shake);
+    gl.uniform1f(U.u_glitch,   fx.glitch);
+    gl.uniform1f(U.u_pixel,    fx.pixel);
+    gl.uniform1f(U.u_kaleid,   fx.kaleid);
+    gl.uniform1f(U.u_swirl,    fx.swirl);
+    gl.uniform1f(U.u_warp,     fx.warp);
+    gl.uniform1f(U.u_radblur,  fx.radblur);
+    gl.uniform1f(U.u_halftone, fx.halftone);
+    gl.uniform1f(U.u_neon,     fx.neon);
+    gl.uniform1f(U.u_vhs,      fx.vhs);
+    gl.uniform1f(U.u_crt,      fx.crt);
+    gl.uniform1f(U.u_hue,      fx.hue);
+    gl.uniform1f(U.u_grey,     fx.grey);
+    gl.uniform1f(U.u_invert,   fx.invert);
+
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }
+
+  frameCount++;
+  if(now-lastFpsCheck>=1000){
+    $('fpsBadge').textContent=`${frameCount} FPS ENGINE`;
+    frameCount=0;
+    lastFpsCheck=now;
+  }
+  requestAnimationFrame(renderLoop);
+}
+requestAnimationFrame(renderLoop);
+
+// --- Demo Clip ---
+function startDemo(){
+  if(currentVideo){currentVideo.pause();currentVideo=null;}
+  currentImage=null;
+  demoMode=true;
+  isPlaying=true;
+  $('placeholder').style.display='none';
+
+  if(!timelineClips.some(c=>c.kind==='video')){
+    timelineClips.push({
+      id:crypto.randomUUID(), kind:'video', lane:'laneVideo', mediaId:'demo',
+      label:'Demo Synth Clip (Click to resize)', start:0, duration:30,
+      scale:100, posX:0, posY:0, rotation:0, opacity:100
+    });
+  }
+  if(!timelineClips.some(c=>c.kind==='fx')){
+    addEffectClipToTimeline('chroma', 0, 8, 0.75, 'laneFx1');
+    addEffectClipToTimeline('rain',   2, 10, 0.85, 'laneFx2');
+    addEffectClipToTimeline('glitch', 8, 6, 0.70, 'laneFx1');
+    addEffectClipToTimeline('grey',   14, 6, 1.00, 'laneFx1');
+  }
+  renderTimelineClips();
+  selectTimelineClip(timelineClips[0].id);
+  setStatus('Demo active — click Video 1 to resize/scale, or click Effects FX clips to edit!');
+}
+$('loadDemoBtn').onclick=startDemo;
+$('placeholderDemoBtn').onclick=startDemo;
+$('triggerImpact').onclick=()=>{impactBoost=1.2;};
+$('reactivity').oninput=()=>$('v_react').textContent=$('reactivity').value+'x';
+
+// --- Media Import & Preview (Fixed Video Decoder + Frame Preload) ---
+function fmt(s){if(!isFinite(s))s=0;const m=Math.floor(s/60),sec=(s%60).toFixed(2);return `${String(m).padStart(2,'0')}:${sec.padStart(5,'0')}`;}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function addFiles(files){
+  if(!files || !files.length) return;
+  const list=[...files];
+  const adrpFile=list.find(f=>f.name.toLowerCase().endsWith('.adrp'));
+  if(adrpFile){ loadAdrpFile(adrpFile); return; }
+
+  list.forEach((file,idx)=>{
+    const resolvedType=resolveMediaType(file);
+    const url=URL.createObjectURL(file);
+    const item={id:crypto.randomUUID(),file,url,type:resolvedType,name:file.name,size:file.size};
+    media.push(item);
+    if(idx===0) addMediaClipToTimeline(item);
+  });
+  renderMedia();
+  setStatus(`Imported ${list.length} file(s): ${list[0].name}`);
+}
+
+function renderMedia(){
+  $('mediaList').innerHTML=media.length?'':'<div class="empty-hint" style="position:static;text-align:center;padding:8px">No media imported yet.</div>';
+  media.forEach(m=>{
+    const el=document.createElement('div');
+    el.className='media-item';
+    el.innerHTML=`<div>▣ <small>${escapeHtml(m.name)}</small></div><button type="button" class="small">＋</button>`;
+    el.querySelector('button').onclick=()=>addMediaClipToTimeline(m);
+    $('mediaList').append(el);
+  });
+}
+
+function loadPreviewMedia(m, clip){
+  demoMode=false;
+  $('placeholder').style.display='none';
+  if(m.type.startsWith('video/')){
+    if(currentVideo){currentVideo.pause();currentVideo.removeAttribute('src');currentVideo.load();}
+    currentImage=null;
+
+    const v=document.createElement('video');
+    v.src=m.url;
+    v.loop=true;
+    v.playsInline=true;
+    v.setAttribute('playsinline','');
+    v.setAttribute('webkit-playsinline','');
+    v.preload='auto';
+
+    v.onloadedmetadata=()=>{
+      if(isFinite(v.duration) && v.duration>0 && clip){
+        clip.duration = +v.duration.toFixed(2);
+        ensureTimelineLength();
+        renderTimelineClips();
+        if(selectedClipId===clip.id) refreshInspectorTiming(clip);
+      }
+      if(v.videoWidth && v.videoHeight){
+        $('width').value=v.videoWidth; $('height').value=v.videoHeight; updateCanvas();
+      }
+    };
+
+    v.onloadeddata=()=>{
+      // Force first frame decode so preview never stays black even if paused
+      if(v.currentTime===0) v.currentTime=0.001;
+      setStatus(`Loaded video: ${m.name} (${v.videoWidth}×${v.videoHeight})`);
+    };
+
+    v.onerror=()=>{
+      const code = v.error ? v.error.code : 'unknown';
+      $('placeholder').style.display='flex';
+      $('placeholderMsg').textContent=`Cannot play "${m.name}" (Error ${code}). Browsers only support MP4 (H.264/AAC) or WebM (VP8/VP9) — convert HEVC/H.265, MKV, or AVI to standard MP4 (H.264) first.`;
+      setStatus(`Unsupported video codec in "${m.name}" (convert to MP4 H.264)`, true);
+    };
+
+    currentVideo=v;
+    isPlaying=true;
+    v.load();
+    v.play().then(()=>{
+      connectAudioElement(v);
+      $('unmuteBtn').style.display='none';
+    }).catch(()=>{
+      v.muted=true;
+      v.play().then(()=>{
+        $('unmuteBtn').style.display='inline-block';
+        setStatus(`Playing ${m.name} (muted — click 🔊 Unmute for audio)`);
+      }).catch(()=>{
+        isPlaying=false;
+        setStatus(`Loaded ${m.name} — click ▶ Play to start`);
+      });
+    });
+  }else if(m.type.startsWith('image/')){
+    if(currentVideo) currentVideo.pause();
+    currentVideo=null;
+    const img=new Image();
+    img.onload=()=>setStatus(`Loaded image: ${m.name}`);
+    img.onerror=()=>setStatus(`Could not load image: ${m.name}`, true);
+    img.src=m.url;
+    currentImage=img;
+    isPlaying=true;
+  }else if(m.type.startsWith('audio/')){
+    if(currentAudio) currentAudio.pause();
+    const a=new Audio(m.url);
+    currentAudio=a;
+    a.play().then(()=>connectAudioElement(a)).catch(()=>{});
+  }
+}
+
+$('unmuteBtn').onclick=()=>{
+  ensureAudio();
+  if(currentVideo){currentVideo.muted=false;connectAudioElement(currentVideo);$('unmuteBtn').style.display='none';}
+};
+
+$('mediaInput').onchange=e=>{
+  if(e.target.files && e.target.files.length) addFiles(e.target.files);
+  e.target.value='';
+};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('dragover');};
+$('drop').ondragleave=()=>$('drop').classList.remove('dragover');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('dragover');if(e.dataTransfer.files)addFiles(e.dataTransfer.files);};
+window.ondragover=e=>e.preventDefault();
+window.ondrop=e=>{if(!e.defaultPrevented){e.preventDefault();if(e.dataTransfer.files)addFiles(e.dataTransfer.files);}};
+
+// --- Transport ---
+$('play').onclick=()=>{
+  ensureAudio();
+  isPlaying=true;
+  if(currentVideo){currentVideo.muted=false;$('unmuteBtn').style.display='none';currentVideo.play().then(()=>connectAudioElement(currentVideo)).catch(()=>{});}
+  if(currentAudio){currentAudio.play().then(()=>connectAudioElement(currentAudio)).catch(()=>{});}
+  if(!currentVideo && !currentAudio && !currentImage && !demoMode) startDemo();
+};
+$('stop').onclick=()=>{
+  isPlaying=false;
+  seekTo(0);
+  if(currentVideo){currentVideo.pause();currentVideo.currentTime=0;}
+  if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;}
+};
+$('scrub').oninput=()=>seekTo((+$('scrub').value/1000)*timelineDuration);
+
+$('aspect').onchange=()=>{const v=$('aspect').value,dims={'16:9':[1920,1080],'9:16':[1080,1920],'1:1':[1080,1080],'4:5':[1080,1350]};if(dims[v]){$('width').value=dims[v][0];$('height').value=dims[v][1];}updateCanvas();};
+$('width').oninput=$('height').oninput=updateCanvas;
+function updateCanvas(){
+  const w=+$('width').value||1920, h=+$('height').value||1080;
+  glCanvas.width=w; glCanvas.height=h;
+  $('canvasWrap').style.aspectRatio=`${w}/${h}`;
+  $('canvasLabel').textContent=`${w} × ${h} · ${use2DFallback?'2D':'WebGL'}`;
+}
+
+// --- Self-Contained .ADRP Save & Load ---
+function blobToDataURL(blob){
+  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob);});
+}
+
+$('saveProject').onclick=async()=>{
+  const btn=$('saveProject'); btn.textContent='Packing .adrp...'; btn.disabled=true;
+  try{
+    const packedAssets=[];
+    for(const m of media){
+      if(!m.file) continue;
+      packedAssets.push({id:m.id,name:m.name,type:m.type,size:m.file.size,dataUrl:await blobToDataURL(m.file)});
+    }
+    const bundle={
+      format:'AndreStudioProject', version:2, savedAt:new Date().toISOString(),
+      canvas:{aspect:$('aspect').value,width:+$('width').value,height:+$('height').value},
+      assets:packedAssets,
+      timelineClips
+    };
+    const fileBlob=new Blob([JSON.stringify(bundle)],{type:'application/octet-stream'});
+    const outName=projectName.endsWith('.adrp')?projectName:'project.adrp';
+    const a=document.createElement('a'); a.href=URL.createObjectURL(fileBlob); a.download=outName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    setStatus(`Saved ${outName} (${packedAssets.length} asset(s), ${timelineClips.length} timeline clip(s))`);
+  }catch(err){setStatus('Save failed: '+err.message,true);}
+  finally{btn.textContent='Save .adrp';btn.disabled=false;}
+};
+
+async function loadAdrpFile(file){
+  setStatus(`Loading ${file.name}...`);
+  try{
+    const data=JSON.parse(await file.text());
+    projectName=file.name; $('projectTitle').textContent=projectName;
+    if(currentVideo){currentVideo.pause();currentVideo=null;}
+    if(currentAudio){currentAudio.pause();currentAudio=null;}
+    currentImage=null; demoMode=false;
+    media.forEach(m=>{if(m.url)URL.revokeObjectURL(m.url);});
+    media=[]; timelineClips=[]; selectedClipId=null;
+
+    if(data.canvas){
+      if(data.canvas.aspect) $('aspect').value=data.canvas.aspect;
+      if(data.canvas.width) $('width').value=data.canvas.width;
+      if(data.canvas.height) $('height').value=data.canvas.height;
+      updateCanvas();
+    }
+
+    const idMap=new Map();
+    if(Array.isArray(data.assets)){
+      for(const asset of data.assets){
+        const blob=dataUrlToBlob(asset.dataUrl);
+        const type=resolveMediaType({name:asset.name,type:asset.type||blob.type});
+        const unpacked=new File([blob],asset.name,{type});
+        const item={id:asset.id,file:unpacked,url:URL.createObjectURL(unpacked),type,name:asset.name,size:unpacked.size};
+        media.push(item); idMap.set(asset.id,item);
+      }
+    }
+    renderMedia();
+
+    if(Array.isArray(data.timelineClips)){
+      timelineClips=data.timelineClips;
+    }
+    ensureTimelineLength();
+    renderTimelineClips();
+
+    const firstVideoClip=timelineClips.find(c=>c.kind==='video');
+    if(firstVideoClip && idMap.has(firstVideoClip.mediaId)){
+      loadPreviewMedia(idMap.get(firstVideoClip.mediaId), firstVideoClip);
+      selectTimelineClip(firstVideoClip.id);
+    }else if(media.length){
+      loadPreviewMedia(media[0], null);
+    }
+    setStatus(`Loaded ${file.name} (${media.length} asset(s), ${timelineClips.length} clip(s))`);
+  }catch(err){setStatus('Error loading .adrp: '+err.message,true);}
+}
+$('adrpInput').onchange=async e=>{if(e.target.files[0])await loadAdrpFile(e.target.files[0]);e.target.value='';};
+
+// --- 60 FPS Export ---
+$('openExport').onclick=()=>$('exportDialog').showModal();
+$('cancelExport').onclick=()=>{if(!isExporting)$('exportDialog').close();};
+$('startExport').onclick=async()=>{
+  if(isExporting && recorder){recorder.stop();return;}
+  if(!currentVideo && !currentImage && !demoMode){$('exportStatus').textContent='Import a video/image or load Demo Clip first.';return;}
+  ensureAudio();
+  const [w,h]=$('exportRes').value.split('x').map(Number);
+  const fps=+$('fps').value, mbps=+$('bitrate').value, abps=+$('audioBitrate').value*1000;
+  const mime=[$('format').value,'video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}});
+  if(!mime){$('exportStatus').textContent='No supported codec in this browser.';return;}
+
+  const prevW=glCanvas.width, prevH=glCanvas.height;
+  glCanvas.width=w; glCanvas.height=h;
+  const videoStream=glCanvas.captureStream(fps);
+  const tracks=[...videoStream.getVideoTracks()];
+  if(audioDest && audioDest.stream.getAudioTracks().length) tracks.push(...audioDest.stream.getAudioTracks());
+  const combined=new MediaStream(tracks);
+
+  chunks=[]; isExporting=true;
+  try{recorder=new MediaRecorder(combined,{mimeType:mime,videoBitsPerSecond:Math.round(mbps*1e6),audioBitsPerSecond:abps});}
+  catch(e){recorder=new MediaRecorder(combined);}
+
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data);};
+  recorder.onstop=()=>{
+    isExporting=false; glCanvas.width=prevW; glCanvas.height=prevH;
+    const ext=mime.includes('mp4')?'mp4':'webm';
+    const blob=new Blob(chunks,{type:mime});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`andrestudio-${fps}fps.${ext}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    $('exportStatus').textContent=`Done! Exported ${w}×${h} @ ${fps} FPS (${(blob.size/1048576).toFixed(1)} MB).`;
+    $('startExport').textContent='Start 60fps Render'; $('progressBar').style.width='100%';
+    if(currentVideo) currentVideo.loop=true;
+  };
+
+  seekTo(0); isPlaying=true;
+  if(currentVideo){
+    currentVideo.loop=false; currentVideo.currentTime=0;
+    const prog=setInterval(()=>{
+      if(!isExporting){clearInterval(prog);return;}
+      if(currentVideo.duration) $('progressBar').style.width=Math.min(99,(currentVideo.currentTime/currentVideo.duration)*100)+'%';
+    },150);
+    currentVideo.onended=()=>{if(isExporting)recorder.stop();};
+    await currentVideo.play().catch(()=>{});
+  }
+  recorder.start(200);
+  $('startExport').textContent='Stop & Save Export';
+  $('exportStatus').textContent=`Rendering ${w}×${h} at ${fps} FPS... Click "Stop & Save Export" anytime or wait for end.`;
+};
+
+updateCanvas();
+</script>
+</body>
+</html>

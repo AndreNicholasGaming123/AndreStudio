@@ -14,7 +14,7 @@ button.small{padding:4px 8px;font-size:11px}
 
 .top{height:58px;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);background:#15171e}.brand{font-size:18px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--accent2)}.project{color:var(--muted);border-left:1px solid var(--line);padding-left:12px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topright{margin-left:auto;display:flex;gap:8px;align-items:center}
 
-.workspace{height:calc(100vh - 58px);display:grid;grid-template-columns:275px minmax(360px,1fr) 315px;grid-template-rows:minmax(250px,1fr) 265px}
+.workspace{height:calc(100vh - 58px);display:grid;grid-template-columns:280px minmax(360px,1fr) 315px;grid-template-rows:minmax(250px,1fr) 265px}
 .panel{background:var(--panel);border-right:1px solid var(--line);min-width:0;overflow:auto}.left{grid-row:1/3}.right{grid-column:3;grid-row:1/3;border-left:1px solid var(--line);border-right:0}.section{padding:14px;border-bottom:1px solid var(--line)}.section h3{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);display:flex;align-items:center;justify-content:space-between}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button,.tabs .btn-label{font-size:12px;padding:6px 10px}.muted{color:var(--muted)}
 .drop{display:block;border:1px dashed #555b70;border-radius:12px;padding:14px 10px;text-align:center;color:var(--muted);margin-top:10px;cursor:pointer;transition:.15s}
 .drop:hover,.drop.dragover{border-color:var(--accent2);background:#222534}
@@ -58,7 +58,6 @@ dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-
 </style>
 </head>
 <body>
-<!-- Clean top-level file inputs linked via <label for="..."> so browsers NEVER block clicks -->
 <input id="mediaInput" class="sr-only" type="file" multiple>
 <input id="adrpInput" class="sr-only" type="file" accept=".adrp,application/json">
 
@@ -119,7 +118,7 @@ dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-
       <canvas id="glCanvas" width="1920" height="1080"></canvas>
       <div class="placeholder" id="placeholder">
         <div style="font-size:34px">▶</div>
-        <strong>Import Video &amp; Add Effects to Timeline</strong>
+        <strong>Import Video & Add Effects to Timeline</strong>
         <p id="placeholderMsg" style="margin:0;max-width:360px">Click "+ Import Video / Media" or drag a video file anywhere onto this page.</p>
         <button type="button" class="primary" id="placeholderDemoBtn" style="margin-top:6px">▶ Load Demo Clip + Sample Effects</button>
       </div>
@@ -137,7 +136,7 @@ dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-
 <section class="timeline">
   <div class="tlhead">
     <strong>Timeline</strong>
-    <button type="button" class="small" id="quickAddFx">+ Add Effect at Playhead</button>
+    <button type="button" class="small" id="quickAddFx">+ Mirror Tile at Playhead</button>
     <button type="button" class="small" id="triggerImpact">⚡ Beat Hit</button>
     <button type="button" class="small" id="deleteClip">Delete Selected</button>
     <span class="muted" id="statusMsg" style="margin-left:auto;font-size:11px;color:#9ff7e2">Ready — import a video or click Demo Clip</span>
@@ -148,7 +147,7 @@ dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-
       <div class="playhead" id="playhead"></div>
       <div class="track">
         <div class="trackname">Video 1</div>
-        <div class="tracklane" id="laneVideo"><div class="empty-hint">Video &amp; image clips appear here (click to resize/move)</div></div>
+        <div class="tracklane" id="laneVideo"><div class="empty-hint">Video & image clips appear here (click to resize/move)</div></div>
       </div>
       <div class="track">
         <div class="trackname" style="color:#e072d8">Effects FX 1</div>
@@ -170,7 +169,7 @@ dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-
   <div class="section">
     <h3>Inspector <span id="inspectorType" class="badge">NONE</span></h3>
     <div id="inspectorBody">
-      <div class="hint">Click a <strong>Video clip</strong> on the timeline to change its <strong>Size (Scale), Position, Rotation &amp; Opacity</strong>, or click an <strong>Effect clip</strong> to edit its intensity &amp; timing.</div>
+      <div class="hint">Click a <strong>Video clip</strong> on the timeline to change its <strong>Size (Scale), Position, Rotation & Opacity</strong>, or click an <strong>Effect clip</strong> to edit its intensity & timing.</div>
     </div>
   </div>
 
@@ -238,24 +237,25 @@ function setStatus(msg, isErr=false){
 }
 window.addEventListener('error',e=>setStatus('Error: '+e.message,true));
 
-// --- 16-Effect Catalog ---
+// --- 17-Effect Catalog (Includes Mirror Tile Grid from uploaded video) ---
 const EFFECT_DEFS = [
-  { type:'chroma',  icon:'🌈', name:'Chromatic RGB',     defaultVal:0.65, paramLabel:'RGB Split' },
-  { type:'rain',    icon:'🌧️', name:'Raindrops Lens',    defaultVal:0.75, paramLabel:'Rain Density' },
-  { type:'shake',   icon:'📳', name:'Shake & Zoom Bump', defaultVal:0.60, paramLabel:'Shake / Bump' },
-  { type:'glitch',  icon:'⚡', name:'Glitch Slice Tear', defaultVal:0.55, paramLabel:'Glitch Amount' },
-  { type:'pixel',   icon:'👾', name:'Pixelate / 8-Bit',  defaultVal:0.50, paramLabel:'Block Size' },
-  { type:'kaleid',  icon:'❄️', name:'Kaleidoscope',      defaultVal:0.50, paramLabel:'Mirror Segments' },
-  { type:'swirl',   icon:'🌀', name:'Swirl / Vortex',    defaultVal:0.45, paramLabel:'Twist Angle' },
-  { type:'warp',    icon:'🔮', name:'Fisheye Lens',      defaultVal:0.55, paramLabel:'Lens Bend' },
-  { type:'radblur', icon:'💨', name:'Radial Zoom Blur',  defaultVal:0.55, paramLabel:'Blur Streak' },
-  { type:'halftone',icon:'🔵', name:'Halftone Dots',     defaultVal:0.60, paramLabel:'Dot Grid' },
-  { type:'neon',    icon:'✨', name:'Neon Edge Glow',    defaultVal:0.65, paramLabel:'Edge Glow' },
-  { type:'vhs',     icon:'📼', name:'VHS Tape Noise',    defaultVal:0.60, paramLabel:'Tape Tracking' },
-  { type:'crt',     icon:'📺', name:'CRT Scanlines',     defaultVal:0.65, paramLabel:'Scanlines & Vignette' },
-  { type:'hue',     icon:'🎨', name:'Hue Rainbow Shift', defaultVal:0.50, paramLabel:'Hue Cycle Speed' },
-  { type:'grey',    icon:'🖤', name:'Greyscale / Noir',  defaultVal:1.00, paramLabel:'Desaturate' },
-  { type:'invert',  icon:'⚡', name:'Invert / Flash',    defaultVal:1.00, paramLabel:'Invert Mix' }
+  { type:'mirrorgrid', icon:'🪞', name:'Mirror Tile Grid',  defaultVal:0.50, paramLabel:'Grid Tiles (2×2–5×5)', formatVal:v=>`${Math.round(2+v*2)}×${Math.round(2+v*2)}` },
+  { type:'chroma',     icon:'🌈', name:'Chromatic RGB',     defaultVal:0.65, paramLabel:'RGB Split' },
+  { type:'rain',       icon:'🌧️', name:'Raindrops Lens',    defaultVal:0.75, paramLabel:'Rain Density' },
+  { type:'shake',      icon:'📳', name:'Shake & Zoom Bump', defaultVal:0.60, paramLabel:'Shake / Bump' },
+  { type:'glitch',     icon:'⚡', name:'Glitch Slice Tear', defaultVal:0.55, paramLabel:'Glitch Amount' },
+  { type:'pixel',      icon:'👾', name:'Pixelate / 8-Bit',  defaultVal:0.50, paramLabel:'Block Size' },
+  { type:'kaleid',     icon:'❄️', name:'Kaleidoscope',      defaultVal:0.50, paramLabel:'Mirror Segments' },
+  { type:'swirl',      icon:'🌀', name:'Swirl / Vortex',    defaultVal:0.45, paramLabel:'Twist Angle' },
+  { type:'warp',       icon:'🔮', name:'Fisheye Lens',      defaultVal:0.55, paramLabel:'Lens Bend' },
+  { type:'radblur',    icon:'💨', name:'Radial Zoom Blur',  defaultVal:0.55, paramLabel:'Blur Streak' },
+  { type:'halftone',   icon:'🔵', name:'Halftone Dots',     defaultVal:0.60, paramLabel:'Dot Grid' },
+  { type:'neon',       icon:'✨', name:'Neon Edge Glow',    defaultVal:0.65, paramLabel:'Edge Glow' },
+  { type:'vhs',        icon:'📼', name:'VHS Tape Noise',    defaultVal:0.60, paramLabel:'Tape Tracking' },
+  { type:'crt',        icon:'📺', name:'CRT Scanlines',     defaultVal:0.65, paramLabel:'Scanlines & Vignette' },
+  { type:'hue',        icon:'🎨', name:'Hue Rainbow Shift', defaultVal:0.50, paramLabel:'Hue Cycle Speed' },
+  { type:'grey',       icon:'🖤', name:'Greyscale / Noir',  defaultVal:1.00, paramLabel:'Desaturate' },
+  { type:'invert',     icon:'⚡', name:'Invert / Flash',    defaultVal:1.00, paramLabel:'Invert Mix' }
 ];
 
 EFFECT_DEFS.forEach(def=>{
@@ -372,7 +372,7 @@ let gl=null, isWebGL2=false, prog=null, tex=null, U={}, use2DFallback=false, ctx
 
 const UNIFORM_NAMES=[
   'u_time','u_res','u_bass',
-  'u_chroma','u_rain','u_shake','u_glitch','u_pixel','u_kaleid',
+  'u_mirrorgrid','u_chroma','u_rain','u_shake','u_glitch','u_pixel','u_kaleid',
   'u_swirl','u_warp','u_radblur','u_halftone','u_neon','u_vhs',
   'u_crt','u_hue','u_grey','u_invert'
 ];
@@ -414,6 +414,7 @@ uniform float u_time;
 uniform vec2 u_res;
 uniform float u_bass;
 
+uniform float u_mirrorgrid;
 uniform float u_chroma;
 uniform float u_rain;
 uniform float u_shake;
@@ -465,6 +466,14 @@ void main(){
   float bass=u_bass;
   vec2 uv=v_uv;
 
+  // 0. Ping-Pong Mirror Tile Grid (3x3 mirrored rows & columns like uploaded clip)
+  if(u_mirrorgrid>0.001){
+    float tiles=floor(2.0 + u_mirrorgrid*2.0 + 0.5);
+    vec2 p=uv*tiles;
+    uv=abs(mod(p, 2.0) - 1.0);
+  }
+
+  // 1. Shake & Zoom Bump
   if(u_shake>0.001){
     float z=1.0 + u_shake*0.12 + bass*u_shake*0.16;
     float ang=sin(u_time*4.0)*u_shake*0.08*(1.0+bass);
@@ -478,6 +487,7 @@ void main(){
     uv+=(vec2(hash(vec2(u_time*43.0,1.0)),hash(vec2(1.0,u_time*39.0)))-0.5)*2.0*sh;
   }
 
+  // 2. Swirl / Vortex
   if(u_swirl>0.001){
     vec2 c=uv-0.5;
     float r=length(c);
@@ -485,6 +495,7 @@ void main(){
     uv=0.5 + r*vec2(cos(theta),sin(theta));
   }
 
+  // 3. Kaleidoscope
   if(u_kaleid>0.001){
     vec2 c=uv-0.5;
     float segs=floor(mix(4.0,12.0,u_kaleid));
@@ -495,18 +506,21 @@ void main(){
     uv=0.5 + r*vec2(cos(ma),sin(ma));
   }
 
+  // 4. Fisheye / Barrel Warp
   if(u_warp>0.001){
     vec2 c=uv-0.5;
     float r2=dot(c,c);
     uv=0.5 + c*(1.0 + u_warp*0.95*r2*(1.0+bass*0.6));
   }
 
+  // 5. Pixelate / 8-Bit
   if(u_pixel>0.001){
     float blocks=mix(240.0, 28.0, u_pixel);
     vec2 grid=vec2(blocks, blocks*(u_res.y/u_res.x));
     uv=floor(uv*grid)/grid;
   }
 
+  // 6. Glitch & VHS Tracking
   if(u_glitch>0.001){
     float gStr=u_glitch*(0.5+bass*1.4);
     float sliceY=floor(uv.y*24.0 + floor(u_time*20.0));
@@ -519,6 +533,7 @@ void main(){
     uv.x += bar*0.03*u_vhs + (hash(vec2(uv.y*100.0,u_time))-0.5)*0.008*u_vhs;
   }
 
+  // 7. Raindrops Refraction
   vec2 rainOff=vec2(0.0);
   if(u_rain>0.001){
     rainOff += rainDrops(uv, u_time, 9.0)*0.16*u_rain;
@@ -526,6 +541,7 @@ void main(){
     uv += rainOff;
   }
 
+  // 8. Sample with Chromatic Aberration + Radial Zoom Blur
   float caAmt=(u_chroma*0.03)*(1.0 + bass*2.0) + length(rainOff)*0.45 + u_vhs*0.008;
   vec2 dir=(uv-0.5)*caAmt*2.2 + vec2(caAmt*0.5,0.0);
   vec3 col;
@@ -550,6 +566,7 @@ void main(){
     col += vec3(0.15,0.22,0.3)*length(rainOff)*14.0*u_rain;
   }
 
+  // 9. Neon Edge Glow
   if(u_neon>0.001){
     vec2 px=2.0/u_res;
     vec3 c1=texture(u_tex, clamp(uv+vec2(px.x,0.0),0.001,0.999)).rgb;
@@ -559,6 +576,7 @@ void main(){
     col = mix(col, col*0.35 + glowCol*edge*3.2, u_neon);
   }
 
+  // 10. Halftone Dots
   if(u_halftone>0.001){
     float scale=mix(140.0, 45.0, u_halftone);
     vec2 grid=fract(v_uv*vec2(scale, scale*(u_res.y/u_res.x)))-0.5;
@@ -567,23 +585,28 @@ void main(){
     col=mix(col, col*dotMask*1.35, u_halftone);
   }
 
+  // 11. VHS Static Snow
   if(u_vhs>0.001){
     col += (hash(v_uv*u_res + u_time*90.0)-0.5)*0.22*u_vhs;
   }
 
+  // 12. Hue Shift
   if(u_hue>0.001){
     col=hueShift(col, u_time*u_hue*6.28318);
   }
 
+  // 13. Greyscale
   if(u_grey>0.001){
     float gluma=dot(col,vec3(0.299,0.587,0.114));
     col=mix(col, vec3(gluma), clamp(u_grey,0.0,1.0));
   }
 
+  // 14. Invert / Strobe
   if(u_invert>0.001){
     col=mix(col, 1.0-col, clamp(u_invert,0.0,1.0));
   }
 
+  // 15. CRT Scanlines & Vignette
   if(u_crt>0.001){
     float scan=sin(v_uv.y*u_res.y*1.2)*0.5+0.5;
     col *= mix(1.0, 0.65 + 0.35*scan, u_crt);
@@ -597,14 +620,20 @@ void main(){
 precision mediump float;
 varying vec2 v_uv;
 uniform sampler2D u_tex;
+uniform float u_mirrorgrid;
 uniform float u_chroma;
 uniform float u_grey;
 uniform float u_invert;
 void main(){
-  vec2 dir=(v_uv-0.5)*u_chroma*0.06;
-  float r=texture2D(u_tex, clamp(v_uv+dir,0.001,0.999)).r;
-  float g=texture2D(u_tex, clamp(v_uv,0.001,0.999)).g;
-  float b=texture2D(u_tex, clamp(v_uv-dir,0.001,0.999)).b;
+  vec2 uv=v_uv;
+  if(u_mirrorgrid>0.001){
+    float tiles=floor(2.0 + u_mirrorgrid*2.0 + 0.5);
+    uv=abs(mod(uv*tiles, 2.0) - 1.0);
+  }
+  vec2 dir=(uv-0.5)*u_chroma*0.06;
+  float r=texture2D(u_tex, clamp(uv+dir,0.001,0.999)).r;
+  float g=texture2D(u_tex, clamp(uv,0.001,0.999)).g;
+  float b=texture2D(u_tex, clamp(uv-dir,0.001,0.999)).b;
   vec3 col=vec3(r,g,b);
   col=mix(col, vec3(dot(col,vec3(0.299,0.587,0.114))), clamp(u_grey,0.0,1.0));
   col=mix(col, 1.0-col, clamp(u_invert,0.0,1.0));
@@ -782,7 +811,7 @@ function addMediaClipToTimeline(m){
   selectTimelineClip(clip.id);
 }
 
-function addEffectClipToTimeline(fxType, customStart=null, customDur=5, customVal=null, customLane=null){
+function addEffectClipToTimeline(fxType, customStart=null, customDur=4, customVal=null, customLane=null){
   const def=EFFECT_DEFS.find(d=>d.type===fxType) || EFFECT_DEFS[0];
   const startAt = customStart!==null ? customStart : +currentTimeSec.toFixed(2);
   let targetLane = customLane || 'laneFx1';
@@ -807,7 +836,7 @@ function addEffectClipToTimeline(fxType, customStart=null, customDur=5, customVa
   setStatus(`Added "${def.name}" to ${targetLane==='laneFx1'?'Effects FX 1':'Effects FX 2'} at ${fmt(startAt)}`);
 }
 
-$('quickAddFx').onclick=()=>addEffectClipToTimeline('chroma');
+$('quickAddFx').onclick=()=>addEffectClipToTimeline('mirrorgrid');
 
 // --- Inspector Panel ---
 function selectTimelineClip(id){
@@ -817,7 +846,7 @@ function selectTimelineClip(id){
   const body=$('inspectorBody');
   if(!clip){
     $('inspectorType').textContent='NONE';
-    body.innerHTML='<div class="hint">Click a clip on the timeline to edit its size, timing &amp; effects.</div>';
+    body.innerHTML='<div class="hint">Click a clip on the timeline to edit its size, timing & effects.</div>';
     return;
   }
 
@@ -832,7 +861,7 @@ function selectTimelineClip(id){
         </div>
       </div>
       <div class="fx-card">
-        <div class="fx-head"><span>📐 Video Size &amp; Transform</span><button type="button" class="small" id="resetTransform">Reset</button></div>
+        <div class="fx-head"><span>📐 Video Size & Transform</span><button type="button" class="small" id="resetTransform">Reset</button></div>
         <div class="field"><label>Video Size (Scale) <span id="lbl_scale">${clip.scale}%</span></label><input id="inp_scale" type="range" min="10" max="300" step="1" value="${clip.scale}"></div>
         <div class="field"><label>Position X <span id="lbl_px">${clip.posX}px</span></label><input id="inp_px" type="range" min="-960" max="960" step="5" value="${clip.posX}"></div>
         <div class="field"><label>Position Y <span id="lbl_py">${clip.posY}px</span></label><input id="inp_py" type="range" min="-540" max="540" step="5" value="${clip.posY}"></div>
@@ -853,6 +882,7 @@ function selectTimelineClip(id){
     };
   }else if(clip.kind==='fx'){
     const def=EFFECT_DEFS.find(d=>d.type===clip.fxType) || EFFECT_DEFS[0];
+    const fmtDisplay = def.formatVal ? def.formatVal(clip.intensity) : Math.round(clip.intensity*100)+'%';
     $('inspectorType').textContent='EFFECT CLIP';
     body.innerHTML=`
       <div class="fx-card">
@@ -860,8 +890,8 @@ function selectTimelineClip(id){
         <div class="field"><label>Effect Type</label>
           <select id="inp_fxType">${EFFECT_DEFS.map(d=>`<option value="${d.type}" ${d.type===clip.fxType?'selected':''}>${d.icon} ${d.name}</option>`).join('')}</select>
         </div>
-        <div class="field"><label>${def.paramLabel} <span id="lbl_int">${Math.round(clip.intensity*100)}%</span></label>
-          <input id="inp_int" type="range" min="0" max="1.5" step="0.02" value="${clip.intensity}">
+        <div class="field"><label>${def.paramLabel} <span id="lbl_int">${fmtDisplay}</span></label>
+          <input id="inp_int" type="range" min="0.05" max="1.5" step="0.02" value="${clip.intensity}">
         </div>
         <div class="row">
           <div class="field"><label>Start (s)</label><input id="inp_start" type="number" step="0.1" min="0" value="${clip.start.toFixed(2)}"></div>
@@ -880,7 +910,11 @@ function selectTimelineClip(id){
       clip.fxType=nd.type; clip.label=`${nd.icon} ${nd.name}`;
       renderTimelineClips(); selectTimelineClip(clip.id);
     };
-    $('inp_int').oninput=()=>{clip.intensity=+$('inp_int').value;$('lbl_int').textContent=Math.round(clip.intensity*100)+'%';};
+    $('inp_int').oninput=()=>{
+      clip.intensity=+$('inp_int').value;
+      const curDef=EFFECT_DEFS.find(d=>d.type===clip.fxType) || EFFECT_DEFS[0];
+      $('lbl_int').textContent=curDef.formatVal ? curDef.formatVal(clip.intensity) : Math.round(clip.intensity*100)+'%';
+    };
     $('inp_start').oninput=()=>{clip.start=Math.max(0,+$('inp_start').value);renderTimelineClips();};
     $('inp_dur').oninput=()=>{clip.duration=Math.max(0.2,+$('inp_dur').value);renderTimelineClips();};
     $('inp_lane').onchange=()=>{clip.lane=$('inp_lane').value;renderTimelineClips();};
@@ -921,7 +955,7 @@ function getActiveVideoClip(t){
 
 function getActiveShaderValues(t){
   const vals={
-    chroma:0, rain:0, shake:0, glitch:0, pixel:0, kaleid:0,
+    mirrorgrid:0, chroma:0, rain:0, shake:0, glitch:0, pixel:0, kaleid:0,
     swirl:0, warp:0, radblur:0, halftone:0, neon:0, vhs:0,
     crt:0, hue:0, grey:0, invert:0
   };
@@ -993,7 +1027,21 @@ function renderLoop(now){
     ctx2d.fillStyle='#050507';
     ctx2d.fillRect(0,0,glCanvas.width,glCanvas.height);
     ctx2d.filter=`grayscale(${fx.grey}) invert(${fx.invert}) hue-rotate(${fx.hue*360}deg)`;
-    ctx2d.drawImage(compCanvas,0,0,glCanvas.width,glCanvas.height);
+    if(fx.mirrorgrid>0.001){
+      const n=Math.round(2 + fx.mirrorgrid*2);
+      const tw=glCanvas.width/n, th=glCanvas.height/n;
+      for(let r=0;r<n;r++){
+        for(let c=0;c<n;c++){
+          ctx2d.save();
+          ctx2d.translate(c*tw + (c%2?tw:0), r*th + (r%2?th:0));
+          ctx2d.scale(c%2?-1:1, r%2?-1:1);
+          ctx2d.drawImage(compCanvas, 0, 0, tw, th);
+          ctx2d.restore();
+        }
+      }
+    }else{
+      ctx2d.drawImage(compCanvas,0,0,glCanvas.width,glCanvas.height);
+    }
     ctx2d.filter='none';
   }else if(gl && prog){
     gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -1005,22 +1053,23 @@ function renderLoop(now){
     gl.uniform2f(U.u_res, glCanvas.width, glCanvas.height);
     gl.uniform1f(U.u_bass, bass);
 
-    gl.uniform1f(U.u_chroma,   fx.chroma);
-    gl.uniform1f(U.u_rain,     fx.rain);
-    gl.uniform1f(U.u_shake,    fx.shake);
-    gl.uniform1f(U.u_glitch,   fx.glitch);
-    gl.uniform1f(U.u_pixel,    fx.pixel);
-    gl.uniform1f(U.u_kaleid,   fx.kaleid);
-    gl.uniform1f(U.u_swirl,    fx.swirl);
-    gl.uniform1f(U.u_warp,     fx.warp);
-    gl.uniform1f(U.u_radblur,  fx.radblur);
-    gl.uniform1f(U.u_halftone, fx.halftone);
-    gl.uniform1f(U.u_neon,     fx.neon);
-    gl.uniform1f(U.u_vhs,      fx.vhs);
-    gl.uniform1f(U.u_crt,      fx.crt);
-    gl.uniform1f(U.u_hue,      fx.hue);
-    gl.uniform1f(U.u_grey,     fx.grey);
-    gl.uniform1f(U.u_invert,   fx.invert);
+    gl.uniform1f(U.u_mirrorgrid, fx.mirrorgrid);
+    gl.uniform1f(U.u_chroma,     fx.chroma);
+    gl.uniform1f(U.u_rain,       fx.rain);
+    gl.uniform1f(U.u_shake,      fx.shake);
+    gl.uniform1f(U.u_glitch,     fx.glitch);
+    gl.uniform1f(U.u_pixel,      fx.pixel);
+    gl.uniform1f(U.u_kaleid,     fx.kaleid);
+    gl.uniform1f(U.u_swirl,      fx.swirl);
+    gl.uniform1f(U.u_warp,       fx.warp);
+    gl.uniform1f(U.u_radblur,    fx.radblur);
+    gl.uniform1f(U.u_halftone,   fx.halftone);
+    gl.uniform1f(U.u_neon,       fx.neon);
+    gl.uniform1f(U.u_vhs,        fx.vhs);
+    gl.uniform1f(U.u_crt,        fx.crt);
+    gl.uniform1f(U.u_hue,        fx.hue);
+    gl.uniform1f(U.u_grey,       fx.grey);
+    gl.uniform1f(U.u_invert,     fx.invert);
 
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   }
@@ -1051,23 +1100,23 @@ function startDemo(){
     });
   }
   if(!timelineClips.some(c=>c.kind==='fx')){
-    addEffectClipToTimeline('chroma', 0, 8, 0.75, 'laneFx1');
-    addEffectClipToTimeline('rain',   2, 10, 0.85, 'laneFx2');
-    addEffectClipToTimeline('glitch', 8, 6, 0.70, 'laneFx1');
-    addEffectClipToTimeline('grey',   14, 6, 1.00, 'laneFx1');
+    addEffectClipToTimeline('mirrorgrid', 2, 4, 0.50, 'laneFx1');
+    addEffectClipToTimeline('chroma',     0, 8, 0.75, 'laneFx2');
+    addEffectClipToTimeline('glitch',     7, 5, 0.70, 'laneFx1');
+    addEffectClipToTimeline('grey',      13, 5, 1.00, 'laneFx1');
   }
   renderTimelineClips();
   selectTimelineClip(timelineClips[0].id);
-  setStatus('Demo active — click Video 1 to resize/scale, or click Effects FX clips to edit!');
+  setStatus('Demo active — Mirror Tile Grid hits at 00:02! Click any clip to adjust.');
 }
 $('loadDemoBtn').onclick=startDemo;
 $('placeholderDemoBtn').onclick=startDemo;
 $('triggerImpact').onclick=()=>{impactBoost=1.2;};
 $('reactivity').oninput=()=>$('v_react').textContent=$('reactivity').value+'x';
 
-// --- Media Import & Preview (Fixed Video Decoder + Frame Preload) ---
+// --- Media Import & Preview ---
 function fmt(s){if(!isFinite(s))s=0;const m=Math.floor(s/60),sec=(s%60).toFixed(2);return `${String(m).padStart(2,'0')}:${sec.padStart(5,'0')}`;}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));}
 
 function addFiles(files){
   if(!files || !files.length) return;
@@ -1125,7 +1174,6 @@ function loadPreviewMedia(m, clip){
     };
 
     v.onloadeddata=()=>{
-      // Force first frame decode so preview never stays black even if paused
       if(v.currentTime===0) v.currentTime=0.001;
       setStatus(`Loaded video: ${m.name} (${v.videoWidth}×${v.videoHeight})`);
     };

@@ -53,20 +53,20 @@ button.small{padding:4px 8px;font-size:11px}
 .fx-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px}
 dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-radius:14px;width:min(520px,92vw);padding:20px;box-shadow:0 20px 80px #0009}dialog::backdrop{background:#000a}dialog h2{margin-top:0}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.progress{height:8px;background:#303441;border-radius:20px;overflow:hidden;margin:12px 0}.progress div{height:100%;width:0;background:var(--accent);transition:width .1s}
 #scrub{flex:1;max-width:340px}
-.sr-only{position:fixed;left:-9999px;top:-9999px;opacity:0}
+.hidden-input{position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0}
 @media(max-width:980px){body{overflow:auto}.workspace{height:auto;min-height:calc(100vh - 58px);grid-template-columns:220px 1fr;grid-template-rows:460px 260px auto}.left{grid-row:1/4}.right{grid-column:2;grid-row:3;border-left:0}.timeline{grid-column:2;grid-row:2}.previewarea{grid-column:2;grid-row:1}}
 </style>
 </head>
 <body>
-<input id="mediaInput" class="sr-only" type="file" multiple>
-<input id="adrpInput" class="sr-only" type="file" accept=".adrp,application/json">
+<input id="mediaInput" class="hidden-input" type="file" multiple accept="video/*,audio/*,image/*,.mp4,.m4v,.webm,.mov,.mkv,.avi,.mp3,.wav,.ogg,.flac,.aac,.m4a,.png,.jpg,.jpeg,.gif,.webp,.adrp">
+<input id="adrpInput" class="hidden-input" type="file" accept=".adrp,application/json">
 
 <header class="top">
   <div class="brand">Andre<span>Studio</span></div>
   <div class="project" id="projectTitle">Untitled.adrp</div>
   <div class="topright">
     <span class="badge live" id="fpsBadge">60 FPS ENGINE</span>
-    <label for="adrpInput" class="btn-label">Open .adrp</label>
+    <button type="button" id="openAdrpBtn">Open .adrp</button>
     <button type="button" id="saveProject">Save .adrp</button>
     <button type="button" class="primary" id="openExport">Export 60fps</button>
   </div>
@@ -77,13 +77,13 @@ dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-
   <div class="section">
     <h3>Media</h3>
     <div class="tabs">
-      <label for="mediaInput" class="btn-label primary">+ Import Video / Media</label>
+      <button type="button" class="primary" id="importMediaBtn">+ Import Video / Audio</button>
       <button type="button" id="loadDemoBtn">Demo Clip</button>
     </div>
-    <label for="mediaInput" class="drop" id="drop">
-      <strong>Click or drag video files here</strong>
-      <span style="color:var(--accent2)">MP4, WebM, MOV, Audio, Images, .adrp</span>
-    </label>
+    <div class="drop" id="drop" role="button" tabindex="0">
+      <strong>Click or drag video & audio here</strong>
+      <span style="color:var(--accent2)">MP4, WebM, MOV, MP3, WAV, Images, .adrp</span>
+    </div>
     <div class="media-list" id="mediaList"><div class="empty-hint" style="position:static;text-align:center;padding:8px">No media imported yet.</div></div>
   </div>
 
@@ -118,8 +118,8 @@ dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-
       <canvas id="glCanvas" width="1920" height="1080"></canvas>
       <div class="placeholder" id="placeholder">
         <div style="font-size:34px">▶</div>
-        <strong>Import Video & Add Effects to Timeline</strong>
-        <p id="placeholderMsg" style="margin:0;max-width:360px">Click "+ Import Video / Media" or drag a video file anywhere onto this page.</p>
+        <strong>Import Video or Audio & Add Effects</strong>
+        <p id="placeholderMsg" style="margin:0;max-width:360px">Click "+ Import Video / Audio" or drag files anywhere onto this page.</p>
         <button type="button" class="primary" id="placeholderDemoBtn" style="margin-top:6px">▶ Load Demo Clip + Sample Effects</button>
       </div>
     </div>
@@ -139,7 +139,7 @@ dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-
     <button type="button" class="small" id="quickAddFx">+ Mirror Tile at Playhead</button>
     <button type="button" class="small" id="triggerImpact">⚡ Beat Hit</button>
     <button type="button" class="small" id="deleteClip">Delete Selected</button>
-    <span class="muted" id="statusMsg" style="margin-left:auto;font-size:11px;color:#9ff7e2">Ready — import a video or click Demo Clip</span>
+    <span class="muted" id="statusMsg" style="margin-left:auto;font-size:11px;color:#9ff7e2">Ready — import video/audio or click Demo Clip</span>
   </div>
   <div class="tl-scroll" id="tlScroll">
     <div class="tl-inner" id="tlInner">
@@ -237,7 +237,13 @@ function setStatus(msg, isErr=false){
 }
 window.addEventListener('error',e=>setStatus('Error: '+e.message,true));
 
-// --- 17-Effect Catalog (Includes Mirror Tile Grid from uploaded video) ---
+// --- Explicit Button Triggers for File Pickers ---
+$('importMediaBtn').onclick=()=>$('mediaInput').click();
+$('drop').onclick=()=>$('mediaInput').click();
+$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('mediaInput').click();}};
+$('openAdrpBtn').onclick=()=>$('adrpInput').click();
+
+// --- 17-Effect Catalog ---
 const EFFECT_DEFS = [
   { type:'mirrorgrid', icon:'🪞', name:'Mirror Tile Grid',  defaultVal:0.50, paramLabel:'Grid Tiles (2×2–5×5)', formatVal:v=>`${Math.round(2+v*2)}×${Math.round(2+v*2)}` },
   { type:'chroma',     icon:'🌈', name:'Chromatic RGB',     defaultVal:0.65, paramLabel:'RGB Split' },
@@ -269,15 +275,15 @@ EFFECT_DEFS.forEach(def=>{
 
 // --- Media Type & DataURL Helpers ---
 const VIDEO_EXTS=/\.(mp4|m4v|mpeg|mpg|mpe|m2v|ts|mts|m2ts|webm|mov|mkv|avi|ogv|3gp)$/i;
-const AUDIO_EXTS=/\.(mp3|wav|ogg|flac|aac|m4a|opus|weba)$/i;
+const AUDIO_EXTS=/\.(mp3|wav|ogg|flac|aac|m4a|opus|weba|wma|aiff)$/i;
 const IMAGE_EXTS=/\.(png|jpe?g|gif|webp|bmp|svg|avif)$/i;
 
 function resolveMediaType(file){
   if(file.type && (file.type.startsWith('video/') || file.type.startsWith('audio/') || file.type.startsWith('image/'))) return file.type;
   const n=file.name||'';
-  if(VIDEO_EXTS.test(n)) return 'video/mp4';
   if(AUDIO_EXTS.test(n)) return 'audio/mpeg';
   if(IMAGE_EXTS.test(n)) return 'image/png';
+  if(VIDEO_EXTS.test(n)) return 'video/mp4';
   return 'video/mp4';
 }
 
@@ -466,14 +472,12 @@ void main(){
   float bass=u_bass;
   vec2 uv=v_uv;
 
-  // 0. Ping-Pong Mirror Tile Grid (3x3 mirrored rows & columns like uploaded clip)
   if(u_mirrorgrid>0.001){
     float tiles=floor(2.0 + u_mirrorgrid*2.0 + 0.5);
     vec2 p=uv*tiles;
     uv=abs(mod(p, 2.0) - 1.0);
   }
 
-  // 1. Shake & Zoom Bump
   if(u_shake>0.001){
     float z=1.0 + u_shake*0.12 + bass*u_shake*0.16;
     float ang=sin(u_time*4.0)*u_shake*0.08*(1.0+bass);
@@ -487,7 +491,6 @@ void main(){
     uv+=(vec2(hash(vec2(u_time*43.0,1.0)),hash(vec2(1.0,u_time*39.0)))-0.5)*2.0*sh;
   }
 
-  // 2. Swirl / Vortex
   if(u_swirl>0.001){
     vec2 c=uv-0.5;
     float r=length(c);
@@ -495,7 +498,6 @@ void main(){
     uv=0.5 + r*vec2(cos(theta),sin(theta));
   }
 
-  // 3. Kaleidoscope
   if(u_kaleid>0.001){
     vec2 c=uv-0.5;
     float segs=floor(mix(4.0,12.0,u_kaleid));
@@ -506,21 +508,18 @@ void main(){
     uv=0.5 + r*vec2(cos(ma),sin(ma));
   }
 
-  // 4. Fisheye / Barrel Warp
   if(u_warp>0.001){
     vec2 c=uv-0.5;
     float r2=dot(c,c);
     uv=0.5 + c*(1.0 + u_warp*0.95*r2*(1.0+bass*0.6));
   }
 
-  // 5. Pixelate / 8-Bit
   if(u_pixel>0.001){
     float blocks=mix(240.0, 28.0, u_pixel);
     vec2 grid=vec2(blocks, blocks*(u_res.y/u_res.x));
     uv=floor(uv*grid)/grid;
   }
 
-  // 6. Glitch & VHS Tracking
   if(u_glitch>0.001){
     float gStr=u_glitch*(0.5+bass*1.4);
     float sliceY=floor(uv.y*24.0 + floor(u_time*20.0));
@@ -533,7 +532,6 @@ void main(){
     uv.x += bar*0.03*u_vhs + (hash(vec2(uv.y*100.0,u_time))-0.5)*0.008*u_vhs;
   }
 
-  // 7. Raindrops Refraction
   vec2 rainOff=vec2(0.0);
   if(u_rain>0.001){
     rainOff += rainDrops(uv, u_time, 9.0)*0.16*u_rain;
@@ -541,7 +539,6 @@ void main(){
     uv += rainOff;
   }
 
-  // 8. Sample with Chromatic Aberration + Radial Zoom Blur
   float caAmt=(u_chroma*0.03)*(1.0 + bass*2.0) + length(rainOff)*0.45 + u_vhs*0.008;
   vec2 dir=(uv-0.5)*caAmt*2.2 + vec2(caAmt*0.5,0.0);
   vec3 col;
@@ -566,7 +563,6 @@ void main(){
     col += vec3(0.15,0.22,0.3)*length(rainOff)*14.0*u_rain;
   }
 
-  // 9. Neon Edge Glow
   if(u_neon>0.001){
     vec2 px=2.0/u_res;
     vec3 c1=texture(u_tex, clamp(uv+vec2(px.x,0.0),0.001,0.999)).rgb;
@@ -576,7 +572,6 @@ void main(){
     col = mix(col, col*0.35 + glowCol*edge*3.2, u_neon);
   }
 
-  // 10. Halftone Dots
   if(u_halftone>0.001){
     float scale=mix(140.0, 45.0, u_halftone);
     vec2 grid=fract(v_uv*vec2(scale, scale*(u_res.y/u_res.x)))-0.5;
@@ -585,28 +580,23 @@ void main(){
     col=mix(col, col*dotMask*1.35, u_halftone);
   }
 
-  // 11. VHS Static Snow
   if(u_vhs>0.001){
     col += (hash(v_uv*u_res + u_time*90.0)-0.5)*0.22*u_vhs;
   }
 
-  // 12. Hue Shift
   if(u_hue>0.001){
     col=hueShift(col, u_time*u_hue*6.28318);
   }
 
-  // 13. Greyscale
   if(u_grey>0.001){
     float gluma=dot(col,vec3(0.299,0.587,0.114));
     col=mix(col, vec3(gluma), clamp(u_grey,0.0,1.0));
   }
 
-  // 14. Invert / Strobe
   if(u_invert>0.001){
     col=mix(col, 1.0-col, clamp(u_invert,0.0,1.0));
   }
 
-  // 15. CRT Scanlines & Vignette
   if(u_crt>0.001){
     float scan=sin(v_uv.y*u_res.y*1.2)*0.5+0.5;
     col *= mix(1.0, 0.65 + 0.35*scan, u_crt);
@@ -708,6 +698,13 @@ function seekTo(sec){
     const localT=Math.max(0, currentTimeSec - vClip.start);
     if(isFinite(currentVideo.duration) && currentVideo.duration>0){
       currentVideo.currentTime = localT % currentVideo.duration;
+    }
+  }
+  const aClip=getActiveAudioClip(currentTimeSec);
+  if(aClip && currentAudio){
+    const localT=Math.max(0, currentTimeSec - aClip.start);
+    if(isFinite(currentAudio.duration) && currentAudio.duration>0){
+      currentAudio.currentTime = localT % currentAudio.duration;
     }
   }
 }
@@ -952,6 +949,10 @@ function getActiveVideoClip(t){
   return timelineClips.find(c=>c.kind==='video' && t>=c.start && t<=(c.start+c.duration))
       || timelineClips.find(c=>c.kind==='video');
 }
+function getActiveAudioClip(t){
+  return timelineClips.find(c=>c.kind==='audio' && t>=c.start && t<=(c.start+c.duration))
+      || timelineClips.find(c=>c.kind==='audio');
+}
 
 function getActiveShaderValues(t){
   const vals={
@@ -978,6 +979,9 @@ function renderLoop(now){
     if(currentVideo && !currentVideo.paused && !currentVideo.ended){
       const vClip=getActiveVideoClip(currentTimeSec);
       currentTimeSec = (vClip ? vClip.start : 0) + currentVideo.currentTime;
+    }else if(currentAudio && !currentAudio.paused && !currentAudio.ended){
+      const aClip=getActiveAudioClip(currentTimeSec);
+      currentTimeSec = (aClip ? aClip.start : 0) + currentAudio.currentTime;
     }else{
       currentTimeSec += dt;
       if(currentTimeSec > timelineDuration) currentTimeSec = 0;
@@ -1021,371 +1025,4 @@ function renderLoop(now){
     compCtx.restore();
   }
 
-  const fx=getActiveShaderValues(currentTimeSec);
-
-  if(use2DFallback && ctx2d){
-    ctx2d.fillStyle='#050507';
-    ctx2d.fillRect(0,0,glCanvas.width,glCanvas.height);
-    ctx2d.filter=`grayscale(${fx.grey}) invert(${fx.invert}) hue-rotate(${fx.hue*360}deg)`;
-    if(fx.mirrorgrid>0.001){
-      const n=Math.round(2 + fx.mirrorgrid*2);
-      const tw=glCanvas.width/n, th=glCanvas.height/n;
-      for(let r=0;r<n;r++){
-        for(let c=0;c<n;c++){
-          ctx2d.save();
-          ctx2d.translate(c*tw + (c%2?tw:0), r*th + (r%2?th:0));
-          ctx2d.scale(c%2?-1:1, r%2?-1:1);
-          ctx2d.drawImage(compCanvas, 0, 0, tw, th);
-          ctx2d.restore();
-        }
-      }
-    }else{
-      ctx2d.drawImage(compCanvas,0,0,glCanvas.width,glCanvas.height);
-    }
-    ctx2d.filter='none';
-  }else if(gl && prog){
-    gl.bindTexture(gl.TEXTURE_2D,tex);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,compCanvas);
-
-    gl.viewport(0,0,glCanvas.width,glCanvas.height);
-    gl.useProgram(prog);
-    gl.uniform1f(U.u_time, currentTimeSec);
-    gl.uniform2f(U.u_res, glCanvas.width, glCanvas.height);
-    gl.uniform1f(U.u_bass, bass);
-
-    gl.uniform1f(U.u_mirrorgrid, fx.mirrorgrid);
-    gl.uniform1f(U.u_chroma,     fx.chroma);
-    gl.uniform1f(U.u_rain,       fx.rain);
-    gl.uniform1f(U.u_shake,      fx.shake);
-    gl.uniform1f(U.u_glitch,     fx.glitch);
-    gl.uniform1f(U.u_pixel,      fx.pixel);
-    gl.uniform1f(U.u_kaleid,     fx.kaleid);
-    gl.uniform1f(U.u_swirl,      fx.swirl);
-    gl.uniform1f(U.u_warp,       fx.warp);
-    gl.uniform1f(U.u_radblur,    fx.radblur);
-    gl.uniform1f(U.u_halftone,   fx.halftone);
-    gl.uniform1f(U.u_neon,       fx.neon);
-    gl.uniform1f(U.u_vhs,        fx.vhs);
-    gl.uniform1f(U.u_crt,        fx.crt);
-    gl.uniform1f(U.u_hue,        fx.hue);
-    gl.uniform1f(U.u_grey,       fx.grey);
-    gl.uniform1f(U.u_invert,     fx.invert);
-
-    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  }
-
-  frameCount++;
-  if(now-lastFpsCheck>=1000){
-    $('fpsBadge').textContent=`${frameCount} FPS ENGINE`;
-    frameCount=0;
-    lastFpsCheck=now;
-  }
-  requestAnimationFrame(renderLoop);
-}
-requestAnimationFrame(renderLoop);
-
-// --- Demo Clip ---
-function startDemo(){
-  if(currentVideo){currentVideo.pause();currentVideo=null;}
-  currentImage=null;
-  demoMode=true;
-  isPlaying=true;
-  $('placeholder').style.display='none';
-
-  if(!timelineClips.some(c=>c.kind==='video')){
-    timelineClips.push({
-      id:crypto.randomUUID(), kind:'video', lane:'laneVideo', mediaId:'demo',
-      label:'Demo Synth Clip (Click to resize)', start:0, duration:30,
-      scale:100, posX:0, posY:0, rotation:0, opacity:100
-    });
-  }
-  if(!timelineClips.some(c=>c.kind==='fx')){
-    addEffectClipToTimeline('mirrorgrid', 2, 4, 0.50, 'laneFx1');
-    addEffectClipToTimeline('chroma',     0, 8, 0.75, 'laneFx2');
-    addEffectClipToTimeline('glitch',     7, 5, 0.70, 'laneFx1');
-    addEffectClipToTimeline('grey',      13, 5, 1.00, 'laneFx1');
-  }
-  renderTimelineClips();
-  selectTimelineClip(timelineClips[0].id);
-  setStatus('Demo active — Mirror Tile Grid hits at 00:02! Click any clip to adjust.');
-}
-$('loadDemoBtn').onclick=startDemo;
-$('placeholderDemoBtn').onclick=startDemo;
-$('triggerImpact').onclick=()=>{impactBoost=1.2;};
-$('reactivity').oninput=()=>$('v_react').textContent=$('reactivity').value+'x';
-
-// --- Media Import & Preview ---
-function fmt(s){if(!isFinite(s))s=0;const m=Math.floor(s/60),sec=(s%60).toFixed(2);return `${String(m).padStart(2,'0')}:${sec.padStart(5,'0')}`;}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));}
-
-function addFiles(files){
-  if(!files || !files.length) return;
-  const list=[...files];
-  const adrpFile=list.find(f=>f.name.toLowerCase().endsWith('.adrp'));
-  if(adrpFile){ loadAdrpFile(adrpFile); return; }
-
-  list.forEach((file,idx)=>{
-    const resolvedType=resolveMediaType(file);
-    const url=URL.createObjectURL(file);
-    const item={id:crypto.randomUUID(),file,url,type:resolvedType,name:file.name,size:file.size};
-    media.push(item);
-    if(idx===0) addMediaClipToTimeline(item);
-  });
-  renderMedia();
-  setStatus(`Imported ${list.length} file(s): ${list[0].name}`);
-}
-
-function renderMedia(){
-  $('mediaList').innerHTML=media.length?'':'<div class="empty-hint" style="position:static;text-align:center;padding:8px">No media imported yet.</div>';
-  media.forEach(m=>{
-    const el=document.createElement('div');
-    el.className='media-item';
-    el.innerHTML=`<div>▣ <small>${escapeHtml(m.name)}</small></div><button type="button" class="small">＋</button>`;
-    el.querySelector('button').onclick=()=>addMediaClipToTimeline(m);
-    $('mediaList').append(el);
-  });
-}
-
-function loadPreviewMedia(m, clip){
-  demoMode=false;
-  $('placeholder').style.display='none';
-  if(m.type.startsWith('video/')){
-    if(currentVideo){currentVideo.pause();currentVideo.removeAttribute('src');currentVideo.load();}
-    currentImage=null;
-
-    const v=document.createElement('video');
-    v.src=m.url;
-    v.loop=true;
-    v.playsInline=true;
-    v.setAttribute('playsinline','');
-    v.setAttribute('webkit-playsinline','');
-    v.preload='auto';
-
-    v.onloadedmetadata=()=>{
-      if(isFinite(v.duration) && v.duration>0 && clip){
-        clip.duration = +v.duration.toFixed(2);
-        ensureTimelineLength();
-        renderTimelineClips();
-        if(selectedClipId===clip.id) refreshInspectorTiming(clip);
-      }
-      if(v.videoWidth && v.videoHeight){
-        $('width').value=v.videoWidth; $('height').value=v.videoHeight; updateCanvas();
-      }
-    };
-
-    v.onloadeddata=()=>{
-      if(v.currentTime===0) v.currentTime=0.001;
-      setStatus(`Loaded video: ${m.name} (${v.videoWidth}×${v.videoHeight})`);
-    };
-
-    v.onerror=()=>{
-      const code = v.error ? v.error.code : 'unknown';
-      $('placeholder').style.display='flex';
-      $('placeholderMsg').textContent=`Cannot play "${m.name}" (Error ${code}). Browsers only support MP4 (H.264/AAC) or WebM (VP8/VP9) — convert HEVC/H.265, MKV, or AVI to standard MP4 (H.264) first.`;
-      setStatus(`Unsupported video codec in "${m.name}" (convert to MP4 H.264)`, true);
-    };
-
-    currentVideo=v;
-    isPlaying=true;
-    v.load();
-    v.play().then(()=>{
-      connectAudioElement(v);
-      $('unmuteBtn').style.display='none';
-    }).catch(()=>{
-      v.muted=true;
-      v.play().then(()=>{
-        $('unmuteBtn').style.display='inline-block';
-        setStatus(`Playing ${m.name} (muted — click 🔊 Unmute for audio)`);
-      }).catch(()=>{
-        isPlaying=false;
-        setStatus(`Loaded ${m.name} — click ▶ Play to start`);
-      });
-    });
-  }else if(m.type.startsWith('image/')){
-    if(currentVideo) currentVideo.pause();
-    currentVideo=null;
-    const img=new Image();
-    img.onload=()=>setStatus(`Loaded image: ${m.name}`);
-    img.onerror=()=>setStatus(`Could not load image: ${m.name}`, true);
-    img.src=m.url;
-    currentImage=img;
-    isPlaying=true;
-  }else if(m.type.startsWith('audio/')){
-    if(currentAudio) currentAudio.pause();
-    const a=new Audio(m.url);
-    currentAudio=a;
-    a.play().then(()=>connectAudioElement(a)).catch(()=>{});
-  }
-}
-
-$('unmuteBtn').onclick=()=>{
-  ensureAudio();
-  if(currentVideo){currentVideo.muted=false;connectAudioElement(currentVideo);$('unmuteBtn').style.display='none';}
-};
-
-$('mediaInput').onchange=e=>{
-  if(e.target.files && e.target.files.length) addFiles(e.target.files);
-  e.target.value='';
-};
-$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('dragover');};
-$('drop').ondragleave=()=>$('drop').classList.remove('dragover');
-$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('dragover');if(e.dataTransfer.files)addFiles(e.dataTransfer.files);};
-window.ondragover=e=>e.preventDefault();
-window.ondrop=e=>{if(!e.defaultPrevented){e.preventDefault();if(e.dataTransfer.files)addFiles(e.dataTransfer.files);}};
-
-// --- Transport ---
-$('play').onclick=()=>{
-  ensureAudio();
-  isPlaying=true;
-  if(currentVideo){currentVideo.muted=false;$('unmuteBtn').style.display='none';currentVideo.play().then(()=>connectAudioElement(currentVideo)).catch(()=>{});}
-  if(currentAudio){currentAudio.play().then(()=>connectAudioElement(currentAudio)).catch(()=>{});}
-  if(!currentVideo && !currentAudio && !currentImage && !demoMode) startDemo();
-};
-$('stop').onclick=()=>{
-  isPlaying=false;
-  seekTo(0);
-  if(currentVideo){currentVideo.pause();currentVideo.currentTime=0;}
-  if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;}
-};
-$('scrub').oninput=()=>seekTo((+$('scrub').value/1000)*timelineDuration);
-
-$('aspect').onchange=()=>{const v=$('aspect').value,dims={'16:9':[1920,1080],'9:16':[1080,1920],'1:1':[1080,1080],'4:5':[1080,1350]};if(dims[v]){$('width').value=dims[v][0];$('height').value=dims[v][1];}updateCanvas();};
-$('width').oninput=$('height').oninput=updateCanvas;
-function updateCanvas(){
-  const w=+$('width').value||1920, h=+$('height').value||1080;
-  glCanvas.width=w; glCanvas.height=h;
-  $('canvasWrap').style.aspectRatio=`${w}/${h}`;
-  $('canvasLabel').textContent=`${w} × ${h} · ${use2DFallback?'2D':'WebGL'}`;
-}
-
-// --- Self-Contained .ADRP Save & Load ---
-function blobToDataURL(blob){
-  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob);});
-}
-
-$('saveProject').onclick=async()=>{
-  const btn=$('saveProject'); btn.textContent='Packing .adrp...'; btn.disabled=true;
-  try{
-    const packedAssets=[];
-    for(const m of media){
-      if(!m.file) continue;
-      packedAssets.push({id:m.id,name:m.name,type:m.type,size:m.file.size,dataUrl:await blobToDataURL(m.file)});
-    }
-    const bundle={
-      format:'AndreStudioProject', version:2, savedAt:new Date().toISOString(),
-      canvas:{aspect:$('aspect').value,width:+$('width').value,height:+$('height').value},
-      assets:packedAssets,
-      timelineClips
-    };
-    const fileBlob=new Blob([JSON.stringify(bundle)],{type:'application/octet-stream'});
-    const outName=projectName.endsWith('.adrp')?projectName:'project.adrp';
-    const a=document.createElement('a'); a.href=URL.createObjectURL(fileBlob); a.download=outName;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-    setStatus(`Saved ${outName} (${packedAssets.length} asset(s), ${timelineClips.length} timeline clip(s))`);
-  }catch(err){setStatus('Save failed: '+err.message,true);}
-  finally{btn.textContent='Save .adrp';btn.disabled=false;}
-};
-
-async function loadAdrpFile(file){
-  setStatus(`Loading ${file.name}...`);
-  try{
-    const data=JSON.parse(await file.text());
-    projectName=file.name; $('projectTitle').textContent=projectName;
-    if(currentVideo){currentVideo.pause();currentVideo=null;}
-    if(currentAudio){currentAudio.pause();currentAudio=null;}
-    currentImage=null; demoMode=false;
-    media.forEach(m=>{if(m.url)URL.revokeObjectURL(m.url);});
-    media=[]; timelineClips=[]; selectedClipId=null;
-
-    if(data.canvas){
-      if(data.canvas.aspect) $('aspect').value=data.canvas.aspect;
-      if(data.canvas.width) $('width').value=data.canvas.width;
-      if(data.canvas.height) $('height').value=data.canvas.height;
-      updateCanvas();
-    }
-
-    const idMap=new Map();
-    if(Array.isArray(data.assets)){
-      for(const asset of data.assets){
-        const blob=dataUrlToBlob(asset.dataUrl);
-        const type=resolveMediaType({name:asset.name,type:asset.type||blob.type});
-        const unpacked=new File([blob],asset.name,{type});
-        const item={id:asset.id,file:unpacked,url:URL.createObjectURL(unpacked),type,name:asset.name,size:unpacked.size};
-        media.push(item); idMap.set(asset.id,item);
-      }
-    }
-    renderMedia();
-
-    if(Array.isArray(data.timelineClips)){
-      timelineClips=data.timelineClips;
-    }
-    ensureTimelineLength();
-    renderTimelineClips();
-
-    const firstVideoClip=timelineClips.find(c=>c.kind==='video');
-    if(firstVideoClip && idMap.has(firstVideoClip.mediaId)){
-      loadPreviewMedia(idMap.get(firstVideoClip.mediaId), firstVideoClip);
-      selectTimelineClip(firstVideoClip.id);
-    }else if(media.length){
-      loadPreviewMedia(media[0], null);
-    }
-    setStatus(`Loaded ${file.name} (${media.length} asset(s), ${timelineClips.length} clip(s))`);
-  }catch(err){setStatus('Error loading .adrp: '+err.message,true);}
-}
-$('adrpInput').onchange=async e=>{if(e.target.files[0])await loadAdrpFile(e.target.files[0]);e.target.value='';};
-
-// --- 60 FPS Export ---
-$('openExport').onclick=()=>$('exportDialog').showModal();
-$('cancelExport').onclick=()=>{if(!isExporting)$('exportDialog').close();};
-$('startExport').onclick=async()=>{
-  if(isExporting && recorder){recorder.stop();return;}
-  if(!currentVideo && !currentImage && !demoMode){$('exportStatus').textContent='Import a video/image or load Demo Clip first.';return;}
-  ensureAudio();
-  const [w,h]=$('exportRes').value.split('x').map(Number);
-  const fps=+$('fps').value, mbps=+$('bitrate').value, abps=+$('audioBitrate').value*1000;
-  const mime=[$('format').value,'video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}});
-  if(!mime){$('exportStatus').textContent='No supported codec in this browser.';return;}
-
-  const prevW=glCanvas.width, prevH=glCanvas.height;
-  glCanvas.width=w; glCanvas.height=h;
-  const videoStream=glCanvas.captureStream(fps);
-  const tracks=[...videoStream.getVideoTracks()];
-  if(audioDest && audioDest.stream.getAudioTracks().length) tracks.push(...audioDest.stream.getAudioTracks());
-  const combined=new MediaStream(tracks);
-
-  chunks=[]; isExporting=true;
-  try{recorder=new MediaRecorder(combined,{mimeType:mime,videoBitsPerSecond:Math.round(mbps*1e6),audioBitsPerSecond:abps});}
-  catch(e){recorder=new MediaRecorder(combined);}
-
-  recorder.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data);};
-  recorder.onstop=()=>{
-    isExporting=false; glCanvas.width=prevW; glCanvas.height=prevH;
-    const ext=mime.includes('mp4')?'mp4':'webm';
-    const blob=new Blob(chunks,{type:mime});
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`andrestudio-${fps}fps.${ext}`;
-    document.body.appendChild(a); a.click(); a.remove();
-    $('exportStatus').textContent=`Done! Exported ${w}×${h} @ ${fps} FPS (${(blob.size/1048576).toFixed(1)} MB).`;
-    $('startExport').textContent='Start 60fps Render'; $('progressBar').style.width='100%';
-    if(currentVideo) currentVideo.loop=true;
-  };
-
-  seekTo(0); isPlaying=true;
-  if(currentVideo){
-    currentVideo.loop=false; currentVideo.currentTime=0;
-    const prog=setInterval(()=>{
-      if(!isExporting){clearInterval(prog);return;}
-      if(currentVideo.duration) $('progressBar').style.width=Math.min(99,(currentVideo.currentTime/currentVideo.duration)*100)+'%';
-    },150);
-    currentVideo.onended=()=>{if(isExporting)recorder.stop();};
-    await currentVideo.play().catch(()=>{});
-  }
-  recorder.start(200);
-  $('startExport').textContent='Stop & Save Export';
-  $('exportStatus').textContent=`Rendering ${w}×${h} at ${fps} FPS... Click "Stop & Save Export" anytime or wait for end.`;
-};
-
-updateCanvas();
-</script>
-</body>
-</html>
+  const fx=getActiveShaderValues(current

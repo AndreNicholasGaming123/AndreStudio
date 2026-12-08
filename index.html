@@ -2,79 +2,425 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AndreStudio — Video Editor</title>
+<title>AndreStudio — Video & Shader Effect Editor</title>
 <style>
-:root{--bg:#101116;--panel:#191b23;--panel2:#20232d;--line:#303441;--text:#f1f2f7;--muted:#9da3b4;--accent:#7967ff;--accent2:#a99dff}
+:root{--bg:#101116;--panel:#191b23;--panel2:#20232d;--line:#303441;--text:#f1f2f7;--muted:#9da3b4;--accent:#7967ff;--accent2:#a99dff;--ok:#31a58d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,Segoe UI,Arial,sans-serif;overflow:hidden}
-button,input,select{font:inherit}button{border:1px solid var(--line);background:#292d39;color:var(--text);border-radius:8px;padding:8px 11px;cursor:pointer}button:hover{border-color:var(--accent2)}button.primary{background:var(--accent);border-color:var(--accent);font-weight:650}.top{height:58px;display:flex;align-items:center;gap:16px;padding:0 18px;border-bottom:1px solid var(--line);background:#15171e}.brand{font-size:18px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--accent2)}.project{color:var(--muted);border-left:1px solid var(--line);padding-left:16px}.topright{margin-left:auto;display:flex;gap:8px;align-items:center}
-.workspace{height:calc(100vh - 58px);display:grid;grid-template-columns:260px minmax(360px,1fr) 270px;grid-template-rows:minmax(260px,1fr) 280px}
-.panel{background:var(--panel);border-right:1px solid var(--line);min-width:0;overflow:auto}.left{grid-row:1/3}.right{grid-column:3;grid-row:1/3;border-left:1px solid var(--line);border-right:0}.section{padding:15px;border-bottom:1px solid var(--line)}.section h3{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button{font-size:12px;padding:7px}.muted{color:var(--muted)}.drop{border:1px dashed #555b70;border-radius:12px;padding:22px 10px;text-align:center;color:var(--muted);margin-top:12px}.drop strong{display:block;color:var(--text);margin-bottom:5px}.media-list{display:grid;gap:8px;margin-top:12px}.media-item{background:var(--panel2);padding:9px;border-radius:8px;display:flex;justify-content:space-between;gap:8px;align-items:center}.media-item small{color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;max-width:165px}
-.previewarea{background:#0b0c10;display:flex;flex-direction:column;min-width:0}.previewbar{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:14px;min-height:0}.canvaswrap{height:100%;max-width:100%;aspect-ratio:16/9;background:#050507;border:1px solid #3a3d49;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.canvaswrap video{width:100%;height:100%;object-fit:contain}.placeholder{text-align:center;color:#777f92;padding:20px}.transport{height:48px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:12px}.timeline{grid-column:2;grid-row:2;background:#15171e;border-top:1px solid var(--line);min-width:0;overflow:auto}.tlhead{height:48px;display:flex;align-items:center;padding:0 14px;gap:8px;border-bottom:1px solid var(--line)}.ruler{height:25px;margin-left:110px;border-bottom:1px solid var(--line);color:var(--muted);font-size:10px;display:flex;justify-content:space-around}.track{display:flex;align-items:center;min-height:55px;border-bottom:1px solid #292d37;padding:5px 12px;gap:8px}.trackname{width:90px;flex:none;color:var(--muted);font-size:12px}.clip{height:38px;min-width:90px;flex:1;background:#5145a9;border:1px solid #8e82ff;border-radius:6px;padding:8px;color:white;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px}.clip.audio{background:#176b5c;border-color:#31a58d}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:12px;color:var(--muted)}input,select{width:100%;background:#11131a;border:1px solid var(--line);border-radius:7px;padding:9px;color:var(--text)}input[type=file]{padding:7px}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.hint{font-size:11px;color:var(--muted);line-height:1.5}.empty{padding:14px;color:var(--muted);text-align:center;font-size:12px}.badge{font-size:10px;color:#c8c1ff;background:#302b54;padding:4px 7px;border-radius:20px}
-dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-radius:14px;width:min(520px,92vw);padding:20px;box-shadow:0 20px 80px #0009}dialog::backdrop{background:#000a}dialog h2{margin-top:0}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.progress{height:8px;background:#303441;border-radius:20px;overflow:hidden;margin:12px 0}.progress div{height:100%;width:0;background:var(--accent)}
-@media(max-width:900px){body{overflow:auto}.workspace{height:auto;min-height:calc(100vh - 58px);grid-template-columns:220px 1fr;grid-template-rows:480px 260px auto}.left{grid-row:1/4}.right{grid-column:2;grid-row:3;border-left:0}.timeline{grid-column:2;grid-row:2}.previewarea{grid-column:2;grid-row:1}}
-@media(max-width:620px){.workspace{display:flex;flex-direction:column;height:auto}.left,.right,.previewarea,.timeline{min-height:280px}.previewarea{height:420px}.left{order:2}.timeline{order:3}.right{order:4}.topright .hide-mobile{display:none}}
+button,input,select{font:inherit}button{border:1px solid var(--line);background:#292d39;color:var(--text);border-radius:8px;padding:7px 11px;cursor:pointer;transition:.15s}button:hover{border-color:var(--accent2)}button.primary{background:var(--accent);border-color:var(--accent);font-weight:650}button.small{padding:4px 8px;font-size:11px}
+.top{height:58px;display:flex;align-items:center;gap:16px;padding:0 18px;border-bottom:1px solid var(--line);background:#15171e}.brand{font-size:18px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--accent2)}.project{color:var(--muted);border-left:1px solid var(--line);padding-left:16px}.topright{margin-left:auto;display:flex;gap:8px;align-items:center}
+.workspace{height:calc(100vh - 58px);display:grid;grid-template-columns:260px minmax(360px,1fr) 310px;grid-template-rows:minmax(260px,1fr) 250px}
+.panel{background:var(--panel);border-right:1px solid var(--line);min-width:0;overflow:auto}.left{grid-row:1/3}.right{grid-column:3;grid-row:1/3;border-left:1px solid var(--line);border-right:0}.section{padding:14px;border-bottom:1px solid var(--line)}.section h3{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);display:flex;align-items:center;justify-content:space-between}.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button{font-size:12px;padding:6px 9px}.muted{color:var(--muted)}.drop{border:1px dashed #555b70;border-radius:12px;padding:18px 10px;text-align:center;color:var(--muted);margin-top:10px}.drop strong{display:block;color:var(--text);margin-bottom:4px}.media-list{display:grid;gap:7px;margin-top:10px}.media-item{background:var(--panel2);padding:8px;border-radius:8px;display:flex;justify-content:space-between;gap:8px;align-items:center}.media-item small{color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;max-width:165px}
+.previewarea{background:#0b0c10;display:flex;flex-direction:column;min-width:0}.previewbar{padding:9px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:12px}.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:14px;min-height:0}.canvaswrap{height:100%;max-width:100%;aspect-ratio:16/9;background:#050507;border:1px solid #3a3d49;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.canvaswrap canvas{width:100%;height:100%;display:block}.placeholder{text-align:center;color:#777f92;padding:20px;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}.transport{height:46px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px}
+.timeline{grid-column:2;grid-row:2;background:#15171e;border-top:1px solid var(--line);min-width:0;overflow:auto}.tlhead{height:44px;display:flex;align-items:center;padding:0 14px;gap:8px;border-bottom:1px solid var(--line)}.ruler{height:24px;margin-left:110px;border-bottom:1px solid var(--line);color:var(--muted);font-size:10px;display:flex;justify-content:space-around;align-items:center}.track{display:flex;align-items:center;min-height:52px;border-bottom:1px solid #292d37;padding:5px 12px;gap:8px}.trackname{width:90px;flex:none;color:var(--muted);font-size:12px}.clip{height:36px;min-width:90px;flex:1;background:#5145a9;border:1px solid #8e82ff;border-radius:6px;padding:8px;color:white;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;cursor:pointer}.clip.audio{background:#176b5c;border-color:#31a58d}.clip.fx{background:#70326b;border-color:#d868cf}
+.field{display:grid;gap:4px;margin:8px 0}.field label{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}input,select{width:100%;background:#11131a;border:1px solid var(--line);border-radius:7px;padding:7px 9px;color:var(--text)}input[type=file]{padding:6px}input[type=range]{padding:0;accent-color:var(--accent);height:5px}input[type=checkbox]{width:auto;accent-color:var(--accent)}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.hint{font-size:11px;color:var(--muted);line-height:1.45}.empty{padding:12px;color:var(--muted);text-align:center;font-size:12px}.badge{font-size:10px;color:#c8c1ff;background:#302b54;padding:3px 8px;border-radius:20px;font-weight:600}.badge.live{color:#9ff7e2;background:#16473d}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.fx-card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.fx-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:4px}
+dialog{background:#1a1c25;color:var(--text);border:1px solid var(--line);border-radius:14px;width:min(520px,92vw);padding:20px;box-shadow:0 20px 80px #0009}dialog::backdrop{background:#000a}dialog h2{margin-top:0}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.progress{height:8px;background:#303441;border-radius:20px;overflow:hidden;margin:12px 0}.progress div{height:100%;width:0;background:var(--accent);transition:width .1s}
+#scrub{flex:1;max-width:340px}
+@media(max-width:980px){body{overflow:auto}.workspace{height:auto;min-height:calc(100vh - 58px);grid-template-columns:220px 1fr;grid-template-rows:480px 240px auto}.left{grid-row:1/4}.right{grid-column:2;grid-row:3;border-left:0}.timeline{grid-column:2;grid-row:2}.previewarea{grid-column:2;grid-row:1}}
+@media(max-width:620px){.workspace{display:flex;flex-direction:column;height:auto}.left,.right,.previewarea,.timeline{min-height:280px}.previewarea{height:420px}.left{order:2}.timeline{order:3}.right{order:4}}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">Andre<span>Studio</span></div><div class="project">Untitled project</div><div class="topright"><span class="badge">BROWSER EDITOR</span><button id="saveProject">Save project</button><button class="primary" id="openExport">Export</button></div></header>
+<header class="top">
+  <div class="brand">Andre<span>Studio</span></div>
+  <div class="project" id="projectTitle">Untitled.adrp</div>
+  <div class="topright">
+    <span class="badge live" id="fpsBadge">60 FPS ENGINE</span>
+    <button id="loadProjectBtn">Open .adrp</button>
+    <input id="adrpInput" type="file" accept=".adrp,application/json" hidden>
+    <button id="saveProject">Save .adrp</button>
+    <button class="primary" id="openExport">Export 60fps</button>
+  </div>
+</header>
+
 <main class="workspace">
 <aside class="panel left">
- <div class="section"><h3>Media</h3><div class="tabs"><button class="primary">Your media</button><button id="addText">Text</button><button id="addAudio">Audio</button></div>
- <div class="drop" id="drop"><strong>Drag media here</strong>or <label style="color:var(--accent2);cursor:pointer" for="mediaInput">browse files</label><input id="mediaInput" type="file" accept="video/*,audio/*,image/*" multiple hidden></div>
- <div class="media-list" id="mediaList"><div class="empty">Your imported media will appear here.</div></div></div>
- <div class="section"><h3>Soundfont manager</h3><div class="field"><label>Import SoundFont (.sf2 / .sf3)</label><input id="sfInput" type="file" accept=".sf2,.sf3,audio/*"></div><div class="hint" id="sfStatus">No SoundFont loaded. SoundFont playback requires a compatible browser-side synthesizer integration; imported files are kept in this project session.</div><div class="field"><label>MIDI file (optional)</label><input id="midiInput" type="file" accept=".mid,.midi,audio/midi"></div><button id="previewTone">Preview test tone</button></div>
+  <div class="section">
+    <h3>Media</h3>
+    <div class="tabs">
+      <button class="primary">Your media</button>
+      <button id="addAudio">Audio</button>
+    </div>
+    <div class="drop" id="drop">
+      <strong>Drag media here</strong>or <label style="color:var(--accent2);cursor:pointer" for="mediaInput">browse files</label>
+      <input id="mediaInput" type="file" accept="video/*,audio/*,image/*" multiple hidden>
+    </div>
+    <div class="media-list" id="mediaList"><div class="empty">Your imported media will appear here.</div></div>
+  </div>
+  <div class="section">
+    <h3>Audio & Beat Sync</h3>
+    <div class="fx-card">
+      <div class="fx-head">
+        <span>Audio-Reactive Pulse</span>
+        <input type="checkbox" id="audioReactive" checked>
+      </div>
+      <div class="field">
+        <label>Bass Reactivity <span id="v_react">1.20x</span></label>
+        <input type="range" id="reactivity" min="0" max="3" step="0.05" value="1.2">
+      </div>
+      <div class="hint">Drives camera zoom bump, chromatic aberration & flash from video/audio bass frequencies.</div>
+    </div>
+  </div>
+  <div class="section">
+    <h3>Soundfont manager</h3>
+    <div class="field"><label>Import SoundFont (.sf2 / .sf3)</label><input id="sfInput" type="file" accept=".sf2,.sf3,audio/*"></div>
+    <div class="hint" id="sfStatus">No SoundFont loaded.</div>
+    <div class="field"><label>MIDI file (optional)</label><input id="midiInput" type="file" accept=".mid,.midi,audio/midi"></div>
+    <button id="previewTone">Preview test tone</button>
+  </div>
 </aside>
+
 <section class="previewarea">
- <div class="previewbar"><strong>Preview</strong><span class="muted" id="canvasLabel">16:9 · 1920 × 1080</span><span style="margin-left:auto" class="muted" id="timecode">00:00.00</span></div>
- <div class="stage"><div class="canvaswrap" id="canvas"><div class="placeholder"> <div style="font-size:34px">▶</div><strong>Your video preview</strong><p>Import a video to get started.</p></div></div></div>
- <div class="transport"><button id="play">▶ Play</button><button id="stop">■</button><span class="muted" id="duration">00:00</span></div>
+  <div class="previewbar">
+    <strong>Preview</strong>
+    <span class="muted" id="canvasLabel">16:9 · 1920 × 1080</span>
+    <span style="margin-left:auto" class="muted" id="timecode">00:00.00</span>
+  </div>
+  <div class="stage">
+    <div class="canvaswrap" id="canvasWrap">
+      <canvas id="glCanvas" width="1920" height="1080"></canvas>
+      <div class="placeholder" id="placeholder">
+        <div style="font-size:34px">▶</div>
+        <strong>Your WebGL Effect Preview</strong>
+        <p>Import a video or open a .adrp bundle to start.</p>
+      </div>
+    </div>
+  </div>
+  <div class="transport">
+    <button id="play">▶ Play</button>
+    <button id="stop">■</button>
+    <input type="range" id="scrub" min="0" max="1000" value="0">
+    <span class="muted" id="duration">00:00</span>
+  </div>
 </section>
+
 <section class="timeline">
- <div class="tlhead"><strong>Timeline</strong><button id="split">Split</button><button id="deleteClip">Delete selected</button><span class="muted" style="margin-left:auto">Drag media into tracks to arrange</span></div>
- <div class="ruler"><span>00:00</span><span>00:10</span><span>00:20</span><span>00:30</span><span>00:40</span><span>00:50</span></div>
- <div id="tracks"><div class="track"><div class="trackname">Video 1</div><div class="empty">Drop video or image media here</div></div><div class="track"><div class="trackname">Audio 1</div><div class="empty">Drop audio media here</div></div></div>
+  <div class="tlhead">
+    <strong>Timeline</strong>
+    <button id="triggerImpact">⚡ Trigger Hit Impact</button>
+    <button id="deleteClip">Delete selected</button>
+    <span class="muted" id="statusMsg" style="margin-left:auto">Real-time 60fps shader compositor active</span>
+  </div>
+  <div class="ruler"><span>00:00</span><span>00:10</span><span>00:20</span><span>00:30</span><span>00:40</span><span>00:50</span></div>
+  <div id="tracks">
+    <div class="track"><div class="trackname">Video 1</div><div class="empty">Drop video or image media here</div></div>
+    <div class="track"><div class="trackname">Shader FX</div><div class="clip fx">Master Shader Rack (Chromatic + Rain + Glitch + CRT)</div></div>
+    <div class="track"><div class="trackname">Audio 1</div><div class="empty">Drop audio media here</div></div>
+  </div>
 </section>
+
 <aside class="panel right">
- <div class="section"><h3>Project settings</h3>
- <div class="field"><label>Canvas preset</label><select id="aspect"><option value="16:9">PC / YouTube · 16:9</option><option value="9:16">Mobile / Shorts · 9:16</option><option value="1:1">Square · 1:1</option><option value="4:5">Portrait · 4:5</option><option value="custom">Custom dimensions</option></select></div>
- <div class="row"><div class="field"><label>Width</label><input id="width" type="number" value="1920" min="16" max="7680"></div><div class="field"><label>Height</label><input id="height" type="number" value="1080" min="16" max="7680"></div></div>
- <div class="hint">Canvas dimensions define the project frame. Export scaling is configured separately.</div></div>
- <div class="section"><h3>Selected media</h3><div id="properties" class="empty">Select a clip to view its properties.</div></div>
- <div class="section"><h3>Quick tips</h3><p class="hint">• Import media from your device.<br>• Add clips to the timeline by dragging them.<br>• Use Export to configure resolution, FPS and bitrate.<br>• Save project downloads a project file; media files remain on your device.</p></div>
+  <div class="section">
+    <h3>Shader Presets <button class="small" id="resetFx">Reset</button></h3>
+    <div class="preset-grid">
+      <button class="small" data-preset="fnf">🌈 FNF Overdrive</button>
+      <button class="small" data-preset="rain">🌧️ Rainy Prism</button>
+      <button class="small" data-preset="glitch">⚡ Glitch Chaos</button>
+      <button class="small" data-preset="noir">🖤 Noir / Greyscale</button>
+      <button class="small" data-preset="clean" style="grid-column:1/-1">✨ Clean / Off</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Video Effects Rack</h3>
+
+    <div class="fx-card">
+      <div class="fx-head"><span>1. Chromatic Aberration (RGB)</span><input type="checkbox" id="en_chroma" checked></div>
+      <div class="field"><label>RGB Split <span id="v_chroma">0.014</span></label><input type="range" id="chroma" min="0" max="0.06" step="0.001" value="0.014"></div>
+    </div>
+
+    <div class="fx-card">
+      <div class="fx-head"><span>2. Raindrops on Lens</span><input type="checkbox" id="en_rain" checked></div>
+      <div class="field"><label>Rain Density / Refraction <span id="v_rain">0.75</span></label><input type="range" id="rain" min="0" max="1.5" step="0.05" value="0.75"></div>
+    </div>
+
+    <div class="fx-card">
+      <div class="fx-head"><span>3. Camera Shake & Zoom Bump</span><input type="checkbox" id="en_shake" checked></div>
+      <div class="field"><label>Shake Intensity <span id="v_shake">0.35</span></label><input type="range" id="shake" min="0" max="1.5" step="0.05" value="0.35"></div>
+      <div class="field"><label>Zoom Pulse <span id="v_zoom">1.06x</span></label><input type="range" id="zoom" min="0.8" max="1.5" step="0.01" value="1.06"></div>
+      <div class="field"><label>Camera Tilt / Swing <span id="v_tilt">0.04</span></label><input type="range" id="tilt" min="0" max="0.35" step="0.01" value="0.04"></div>
+    </div>
+
+    <div class="fx-card">
+      <div class="fx-head"><span>4. Glitch & Slice Tear</span><input type="checkbox" id="en_glitch" checked></div>
+      <div class="field"><label>Glitch Amount <span id="v_glitch">0.25</span></label><input type="range" id="glitch" min="0" max="1" step="0.02" value="0.25"></div>
+    </div>
+
+    <div class="fx-card">
+      <div class="fx-head"><span>5. Lens Warp / Barrel</span><input type="checkbox" id="en_warp" checked></div>
+      <div class="field"><label>Lens Distortion <span id="v_warp">0.12</span></label><input type="range" id="warp" min="-0.5" max="0.6" step="0.02" value="0.12"></div>
+    </div>
+
+    <div class="fx-card">
+      <div class="fx-head"><span>6. CRT Scanlines & Vignette</span><input type="checkbox" id="en_crt" checked></div>
+      <div class="field"><label>Scanline Strength <span id="v_crt">0.35</span></label><input type="range" id="crt" min="0" max="1" step="0.05" value="0.35"></div>
+    </div>
+
+    <div class="fx-card">
+      <div class="fx-head"><span>7. Color Grade, Greyscale & Flash</span><input type="checkbox" id="en_grade" checked></div>
+      <div class="field"><label>Greyscale <span id="v_grey">0.00</span></label><input type="range" id="grey" min="0" max="1" step="0.05" value="0"></div>
+      <div class="field"><label>Saturation Boost <span id="v_sat">1.35</span></label><input type="range" id="sat" min="0" max="2.5" step="0.05" value="1.35"></div>
+      <div class="field"><label>Invert / Strobe Flash <span id="v_invert">0.00</span></label><input type="range" id="invert" min="0" max="1" step="0.05" value="0"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Project settings</h3>
+    <div class="field"><label>Canvas preset</label><select id="aspect"><option value="16:9">PC / YouTube · 16:9</option><option value="9:16">Mobile / Shorts · 9:16</option><option value="1:1">Square · 1:1</option><option value="4:5">Portrait · 4:5</option><option value="custom">Custom dimensions</option></select></div>
+    <div class="row"><div class="field"><label>Width</label><input id="width" type="number" value="1920" min="16" max="3840"></div><div class="field"><label>Height</label><input id="height" type="number" value="1080" min="16" max="2160"></div></div>
+  </div>
+
+  <div class="section"><h3>Selected media</h3><div id="properties" class="empty">Select a clip to view its properties.</div></div>
 </aside>
 </main>
-<dialog id="exportDialog"><h2>Export video</h2><p class="hint">Choose output quality. This starter build uses the browser's MediaRecorder for real-time capture; exact codec and bitrate support depends on your browser.</p>
-<div class="row"><div class="field"><label>Resolution</label><select id="exportRes"><option value="256x144">144p</option><option value="426x240">240p</option><option value="640x360">360p</option><option value="854x480">480p</option><option value="1280x720">720p HD</option><option value="1920x1080" selected>1080p Full HD</option><option value="2560x1440">1440p 2K</option><option value="3840x2160">2160p 4K</option></select></div><div class="field"><label>Frame rate</label><select id="fps"><option>24</option><option>30</option><option>48</option><option>50</option><option selected>60</option></select></div></div>
-<div class="row"><div class="field"><label>Video bitrate (Mbps)</label><input id="bitrate" type="number" min="0.2" max="100" step="0.1" value="12"></div><div class="field"><label>Audio bitrate (Kbps)</label><input id="audioBitrate" type="number" min="32" max="512" step="8" value="192"></div></div>
-<div class="field"><label>Format</label><select id="format"><option value="video/webm">WebM (browser supported)</option><option value="video/mp4">MP4 (if browser supports it)</option></select></div>
-<div class="hint" id="exportNotice">For consistent 60 FPS and precise bitrate encoding, connect a local FFmpeg rendering backend in a future version.</div>
-<div class="progress"><div id="progressBar"></div></div><div class="hint" id="exportStatus">Ready to export.</div>
-<div class="actions"><button id="cancelExport">Cancel</button><button class="primary" id="startExport">Start export</button></div></dialog>
+
+<dialog id="exportDialog">
+  <h2>Export Video (60 FPS Shader Render)</h2>
+  <p class="hint">Renders the WebGL shader pipeline + audio directly at locked 60 FPS.</p>
+  <div class="row">
+    <div class="field"><label>Resolution</label>
+      <select id="exportRes">
+        <option value="1280x720">720p HD (1280×720)</option>
+        <option value="1920x1080" selected>1080p Full HD (1920×1080)</option>
+        <option value="2560x1440">1440p 2K (2560×1440)</option>
+      </select>
+    </div>
+    <div class="field"><label>Frame rate</label>
+      <select id="fps">
+        <option value="30">30 FPS</option>
+        <option value="60" selected>60 FPS (Smooth)</option>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Video bitrate (Mbps)</label><input id="bitrate" type="number" min="2" max="80" step="1" value="20"></div>
+    <div class="field"><label>Audio bitrate (Kbps)</label><input id="audioBitrate" type="number" min="64" max="320" step="32" value="192"></div>
+  </div>
+  <div class="field"><label>Format</label>
+    <select id="format">
+      <option value="video/mp4;codecs=avc1,mp4a.40.2">MP4 (H.264 — if browser supports)</option>
+      <option value="video/webm;codecs=vp9,opus">WebM (VP9 + Opus — high quality 60fps)</option>
+      <option value="video/webm;codecs=vp8,opus">WebM (VP8 — fast 60fps)</option>
+    </select>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="hint" id="exportStatus">Ready to render at 60 FPS.</div>
+  <div class="actions">
+    <button id="cancelExport">Close</button>
+    <button class="primary" id="startExport">Start 60fps Render</button>
+  </div>
+</dialog>
+
 <script>
 const $=id=>document.getElementById(id);
-let media=[], selected=null, sfFile=null, currentVideo=null, recorder=null, chunks=[];
-const videoTracks=()=>[...$('tracks').children];
-function fmt(s){if(!isFinite(s))s=0;return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;}
-function addFiles(files){[...files].forEach(file=>{const url=URL.createObjectURL(file), item={id:crypto.randomUUID(),file,url,type:file.type,name:file.name};media.push(item);renderMedia();});}
-function renderMedia(){$('mediaList').innerHTML=media.length?'': '<div class="empty">Your imported media will appear here.</div>';media.forEach(m=>{const el=document.createElement('div');el.className='media-item';el.draggable=true;el.innerHTML=`<div>▣ <small>${escapeHtml(m.name)}</small></div><button>＋</button>`;el.querySelector('button').onclick=()=>addToTimeline(m);el.ondragstart=e=>e.dataTransfer.setData('media-id',m.id);$('mediaList').append(el);});}
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function addToTimeline(m){const audio=m.type.startsWith('audio/'),track=$('tracks').children[audio?1:0];if(!track)return;const empty=track.querySelector('.empty');if(empty)empty.remove();const clip=document.createElement('div');clip.className='clip'+(audio?' audio':'');clip.textContent=m.name;clip.dataset.id=m.id;clip.draggable=true;clip.onclick=()=>selectClip(m,clip);clip.ondragstart=e=>e.dataTransfer.setData('clip-id',m.id);track.append(clip);selectClip(m,clip);if(m.type.startsWith('video/'))loadPreview(m);}
-function selectClip(m,el){selected={m,el};$('properties').innerHTML=`<strong>${escapeHtml(m.name)}</strong><p class="hint">${m.type||'Unknown type'} · ${(m.file.size/1048576).toFixed(2)} MB</p><button id="previewSelected">Preview media</button>`;$('previewSelected').onclick=()=>loadPreview(m);}
-function loadPreview(m){if(currentVideo){currentVideo.pause();}const canvas=$('canvas');canvas.innerHTML='';if(m.type.startsWith('video/')){const v=document.createElement('video');v.src=m.url;v.controls=true;v.playsInline=true;v.style.width='100%';v.style.height='100%';v.style.objectFit='contain';canvas.append(v);currentVideo=v;v.ontimeupdate=()=>{$('timecode').textContent=fmt(v.currentTime);$('duration').textContent=fmt(v.duration);};}else if(m.type.startsWith('image/')){const img=document.createElement('img');img.src=m.url;img.style='max-width:100%;max-height:100%;object-fit:contain';canvas.append(img);}else{canvas.innerHTML='<div class="placeholder">Audio selected — add it to the audio track.</div>';}}
-$('mediaInput').onchange=e=>addFiles(e.target.files);$('drop').ondragover=e=>{e.preventDefault();$('drop').style.borderColor='var(--accent2)'};$('drop').ondragleave=()=>$('drop').style.borderColor='';$('drop').ondrop=e=>{e.preventDefault();addFiles(e.dataTransfer.files);};
-$('tracks').ondragover=e=>e.preventDefault();$('tracks').ondrop=e=>{e.preventDefault();const id=e.dataTransfer.getData('media-id');const m=media.find(x=>x.id===id);if(m)addToTimeline(m);};
-$('addText').onclick=()=>alert('Text overlays are planned for the next editing milestone.');$('addAudio').onclick=()=>$('mediaInput').click();
-$('sfInput').onchange=e=>{sfFile=e.target.files[0]||null;$('sfStatus').textContent=sfFile?`Loaded ${sfFile.name} (${(sfFile.size/1048576).toFixed(1)} MB). File import works; instrument synthesis requires a SoundFont playback engine.`:'No SoundFont loaded.';};
-$('midiInput').onchange=e=>{const f=e.target.files[0];if(f)$('sfStatus').textContent=`MIDI selected: ${f.name}. MIDI playback is not wired to a synthesizer in this starter build.`;};
-$('previewTone').onclick=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C){alert('Web Audio is unavailable.');return;}const c=new C(),o=c.createOscillator(),g=c.createGain();o.frequency.value=440;g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+0.7);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.7);};
-$('aspect').onchange=()=>{const v=$('aspect').value,dims={'16:9':[1920,1080],'9:16':[1080,1920],'1:1':[1080,1080],'4:5':[1080,1350]};if(dims[v]){$('width').value=dims[v][0];$('height').value=dims[v][1];}updateCanvas();};$('width').oninput=$('height').oninput=updateCanvas;
-function updateCanvas(){const w=+$('width').value||16,h=+$('height').value||9;$('canvas').style.aspectRatio=`${w}/${h}`;$('canvasLabel').textContent=`${w/h>1.7?'Landscape':h/w>1.2?'Portrait':'Square'} · ${w} × ${h}`;}
-$('play').onclick=()=>{if(currentVideo){currentVideo.play();}};$('stop').onclick=()=>{if(currentVideo){currentVideo.pause();currentVideo.currentTime=0;}};
-$('split').onclick=()=>alert('Split editing is planned for the next milestone.');$('deleteClip').onclick=()=>{if(selected){selected.el.remove();selected=null;$('properties').textContent='Select a clip to view its properties.';}};
-$('saveProject').onclick=()=>{const data={app:'AndreStudio',version:1,canvas:{width:+$('width').value,height:+$('height').value},media:media.map(m=>({name:m.name,type:m.type,size:m.file.size})),timeline:[...$('tracks').children].map(t=>[...t.querySelectorAll('.clip')].map(c=>c.dataset.id))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='andrestudio-project.json';a.click();URL.revokeObjectURL(a.href);};
-$('openExport').onclick=()=>$('exportDialog').showModal();$('cancelExport').onclick=()=>$('exportDialog').close();
-$('exportRes').onchange=()=>{$('exportNotice').textContent='Selected output: '+$('exportRes').selectedOptions[0].text+'. Browser capture is limited by device and browser support.';};
-$('startExport').onclick=async()=>{if(!currentVideo){$('exportStatus').textContent='Import and preview a video before exporting.';return;}const [w,h]=$('exportRes').value.split('x').map(Number),fps=+$('fps').value,format=$('format').value,mbps=+$('bitrate').value;const mime=[format,'video/webm;codecs=vp9','video/webm;codecs=vp8'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime){$('exportStatus').textContent='This browser does not support the selected export format.';return;}const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');const stream=canvas.captureStream(fps);let raf;const draw=()=>{if(currentVideo&&!currentVideo.paused&&!currentVideo.ended){ctx.fillStyle='black';ctx.fillRect(0,0,w,h);const vw=currentVideo.videoWidth||w,vh=currentVideo.videoHeight||h,scale=Math.min(w/vw,h/vh),dw=vw*scale,dh=vh*scale;ctx.drawImage(currentVideo,(w-dw)/2,(h-dh)/2,dw,dh);}raf=requestAnimationFrame(draw);};draw();chunks=[];try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Math.round(mbps*1000000),audioBitsPerSecond:Math.round(+$('audioBitrate').value*1000)});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};recorder.onstop=()=>{cancelAnimationFrame(raf);const blob=new Blob(chunks,{type:mime}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`andrestudio-export.${mime.includes('mp4')?'mp4':'webm'}`;a.click();$('exportStatus').textContent=`Export complete · ${(blob.size/1048576).toFixed(1)} MB`;stream.getTracks().forEach(t=>t.stop());$('progressBar').style.width='100%';};currentVideo.currentTime=0;await currentVideo.play();recorder.start(250);$('exportStatus').textContent=`Recording at ${w}×${h}, target ${fps} FPS, ${mbps} Mbps. Press Stop when playback finishes.`;$('startExport').textContent='Stop export';$('startExport').onclick=()=>{recorder.stop();currentVideo.pause();$('startExport').textContent='Start export';};}catch(err){$('exportStatus').textContent='Export failed: '+err.message;cancelAnimationFrame(raf);}};
-updateCanvas();
-</script>
-</body></html>
+let media=[], selected=null, currentVideo=null, currentImage=null, currentAudio=null;
+let recorder=null, chunks=[], isExporting=false, impactBoost=0, projectName='Untitled.adrp';
+
+// --- Web Audio API Beat Analyzer + Export Audio Routing ---
+let audioCtx=null, analyser=null, freqData=null, audioDest=null, connectedMedia=new WeakSet();
+function ensureAudio(){
+  if(!audioCtx){
+    const C=window.AudioContext||window.webkitAudioContext;
+    audioCtx=new C();
+    analyser=audioCtx.createAnalyser();
+    analyser.fftSize=256;
+    freqData=new Uint8Array(analyser.frequencyBinCount);
+    audioDest=audioCtx.createMediaStreamDestination();
+  }
+  if(audioCtx.state==='suspended') audioCtx.resume();
+}
+function connectAudioElement(el){
+  if(!el || connectedMedia.has(el)) return;
+  try{
+    ensureAudio();
+    const src=audioCtx.createMediaElementSource(el);
+    src.connect(analyser);
+    analyser.connect(audioCtx.destination);
+    analyser.connect(audioDest);
+    connectedMedia.add(el);
+  }catch(e){console.warn('Audio hook:',e);}
+}
+function getBassEnergy(){
+  if(!analyser || !freqData || !$('audioReactive').checked) return 0;
+  analyser.getByteFrequencyData(freqData);
+  let sum=0;
+  for(let i=0;i<10;i++) sum+=freqData[i];
+  const avg=(sum/10)/255;
+  return Math.pow(avg,1.6)*parseFloat($('reactivity').value);
+}
+
+// --- WebGL2 Real-Time Shader Engine ---
+const glCanvas=$('glCanvas');
+const gl=glCanvas.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false});
+
+const VS=`#version 300 es
+in vec2 a_pos;
+out vec2 v_uv;
+void main(){
+  v_uv=a_pos*0.5+0.5;
+  v_uv.y=1.0-v_uv.y;
+  gl_Position=vec4(a_pos,0.0,1.0);
+}`;
+
+const FS=`#version 300 es
+precision highp float;
+in vec2 v_uv;
+out vec4 outColor;
+uniform sampler2D u_tex;
+uniform float u_time;
+uniform vec2 u_res;
+uniform float u_chroma;
+uniform float u_rain;
+uniform float u_shake;
+uniform float u_zoom;
+uniform float u_tilt;
+uniform float u_glitch;
+uniform float u_warp;
+uniform float u_crt;
+uniform float u_grey;
+uniform float u_sat;
+uniform float u_invert;
+uniform float u_bass;
+
+float hash(vec2 p){
+  p=fract(p*vec2(123.34,456.21));
+  p+=dot(p,p+45.32);
+  return fract(p.x*p.y);
+}
+
+vec2 hash2(vec2 p){
+  return vec2(hash(p),hash(p+17.3));
+}
+
+vec2 rainDrops(vec2 uv, float t, float scale){
+  vec2 aspect=vec2(u_res.x/u_res.y,1.0);
+  vec2 st=uv*aspect*scale;
+  st.y+=t*0.18;
+  vec2 id=floor(st);
+  vec2 gv=fract(st)-0.5;
+  vec2 rnd=hash2(id);
+  float dropY=sin(t*1.8+rnd.x*6.28)*0.28;
+  vec2 pos=vec2((rnd.x-0.5)*0.55, dropY);
+  vec2 d=gv-pos;
+  float r=length(d);
+  float size=mix(0.08,0.22,rnd.y);
+  float mask=smoothstep(size,size*0.35,r);
+  float trail=smoothstep(size*0.65,0.0,abs(d.x))*smoothstep(0.0,0.45,gv.y-pos.y)*smoothstep(0.5,0.1,gv.y-pos.y);
+  return d*mask*2.2 + vec2(d.x,0.0)*trail*0.6;
+}
+
+vec2 barrelWarp(vec2 uv, float k){
+  vec2 c=uv-0.5;
+  float r2=dot(c,c);
+  return 0.5 + c*(1.0 + k*r2);
+}
+
+void main(){
+  float bass=u_bass;
+  vec2 uv=v_uv;
+
+  // 1. Zoom pulse & camera tilt/swing
+  float totalZoom=u_zoom + bass*0.12;
+  float angle=sin(u_time*3.2)*u_tilt*(1.0+bass*1.5);
+  vec2 centered=uv-0.5;
+  centered.x*=u_res.x/u_res.y;
+  float ca=cos(angle), sa=sin(angle);
+  centered=mat2(ca,-sa,sa,ca)*centered;
+  centered.x/=u_res.x/u_res.y;
+  uv=0.5 + centered/max(totalZoom,0.2);
+
+  // 2. Camera shake
+  float shakeAmt=u_shake*(0.006 + bass*0.02);
+  vec2 shakeOff=(vec2(hash(vec2(u_time*41.0,1.0)),hash(vec2(1.0,u_time*37.0)))-0.5)*2.0*shakeAmt;
+  uv+=shakeOff;
+
+  // 3. Lens barrel warp
+  if(abs(u_warp)>0.001){
+    uv=barrelWarp(uv, u_warp*(1.0+bass*0.8));
+  }
+
+  // 4. Glitch horizontal block tear
+  float gStrength=u_glitch*(0.4+bass*1.6);
+  if(gStrength>0.01){
+    float sliceY=floor(uv.y*22.0 + floor(u_time*18.0));
+    float rnd=hash(vec2(sliceY,floor(u_time*24.0)));
+    if(rnd < gStrength*0.38){
+      uv.x += (hash(vec2(sliceY,u_time))-0.5)*0.14*gStrength;
+    }
+  }
+
+  // 5. Raindrops refraction
+  vec2 rainOff=vec2(0.0);
+  if(u_rain>0.01){
+    rainOff += rainDrops(uv, u_time, 9.0)*0.16*u_rain;
+    rainOff += rainDrops(uv+0.37, u_time*1.25, 16.0)*0.11*u_rain;
+    uv += rainOff;
+  }
+
+  // 6. Chromatic Aberration (RGB split)
+  float caAmt=u_chroma*(1.0 + bass*2.2) + length(rainOff)*0.45;
+  vec2 dir=(uv-0.5)*caAmt*2.2 + vec2(caAmt*0.5,0.0);
+  float r=texture(u_tex, clamp(uv+dir,0.001,0.999)).r;
+  float g=texture(u_tex, clamp(uv,0.001,0.999)).g;
+  float b=texture(u_tex, clamp(uv-dir,0.001,0.999)).b;
+  vec3 col=vec3(r,g,b);
+
+  if(u_rain>0.01 && length(rainOff)>0.002){
+    col += vec3(0.15,0.22,0.3)*length(rainOff)*14.0*u_rain;
+  }
+
+  // 7. Saturation, Greyscale & Bass Flash
+  float luma=dot(col,vec3(0.299,0.587,0.114));
+  col=mix(vec3(luma), col, u_sat + bass*0.35);
+  col += bass*0.14;
+
+  // Greyscale blend
+  float greyLuma=dot(col,vec3(0.299,0.587,0.114));
+  col=mix(col, vec3(greyLuma), clamp(u_grey, 0.0, 1.0));
+
+  // Invert / Strobe flash
+  float inv=clamp(u_invert + max(0.0, bass-0.75)*1.4, 0.0, 1.0);
+  col=mix(col, 1.0-col, inv);
+
+  // 8. CRT Scanlines & Vignette
+  if(u_crt>0.01){
+    float scan=sin(v_uv.y*u_res.y*1.2)*0.5+0.5;
+    col *= mix(1.0, 0.68 + 0.32*scan, u_crt);
+    vec2 vig=v_uv*(1.0-v_uv.yx);
+    float v=pow(vig.x*vig.y*16.0, 0.25*u_crt);
+    col *= clamp(v,0.0,1.0);
+  }
+
+  outColor=vec4(clamp(col,0.0,1.0),1.0);
+}`;
+
+function compileShader(type,src){
+  const s=gl.createShader(type);
+  gl.shaderSource(s,src);
+  gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+  return s;
+}
+const prog=gl.createProgram();
+gl.attachShader(prog,compileShader(gl.VERTEX_SHADER,VS));
+gl.attachShader(prog,compileShader(gl.FRAGMENT_SHADER,FS));
+gl.linkProgram(prog);
+gl.useProgram(prog);
+
+const buf=gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1, 1,-1, -1,1, 1,1]),gl.STATIC_DRAW);
+const aPos=gl.getAttribLocation(prog,'a_pos');
+gl.enableVertexAttribArray(aPos);
+gl.vertexAttribPointer(aPos,2,gl.FLOAT,false,0,0);
+
+const tex=gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D,tex);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl
